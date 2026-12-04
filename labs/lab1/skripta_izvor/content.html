@@ -1,0 +1,866 @@
+<!-- ============================== NASLOVNA ============================== -->
+<section class="cover">
+  <div class="cover-band"></div>
+  <div class="kicker">Računarski vid · laboratorijske vežbe</div>
+  <div class="title">Lab 1 <span>skripta</span></div>
+  <p class="subtitle">Sve što treba za lab vežbu u četvrtak <b>19.11.2026.</b> Teorija za test (termini 1–2 računskih vežbi i predavanja <i>Filtriranje</i> i <i>Frekventni domen</i>) i rešenja zadataka 1–4, testirana na OpenCV 4.5.5.</p>
+
+  <div class="facts">
+    <div><b>10 poena</b><span>zadatak 5 + test 5. Za izlazak na ispit treba 25 od 50 poena sa svih pet labova.</span></div>
+    <div><b>Test</b><span>signali i sistemi, LTI i konvolucija, filtri, Furijeova transformacija, frekventni domen.</span></div>
+    <div><b>Na računaru</b><span>PyCharm, <code>opencv-contrib-python==4.5.5.62</code>, NumPy, Matplotlib.</span></div>
+    <div><b>Nije na ovom labu</b><span>Histogram, morfologija i Canny (termin 3) dolaze tek na Lab 2 (26.11.).</span></div>
+  </div>
+
+  <div class="toc-wrap">
+    <div class="toc-title">Sadržaj</div>
+    <nav id="toc"></nav>
+  </div>
+
+  <div class="box zapamti howto">
+    <div class="t">Kako da učiš iz ovoga</div>
+    <ol>
+      <li><b>Prvo strana 2</b> („Ukratko“). To je cela skripta na jednoj strani.</li>
+      <li><b>Poglavlja 1–3 su za test.</b> Ručne primere (konvolucija, filtri, DFT 2×2) uradi na papiru, pa proveri.</li>
+      <li><b>Poglavlje 4 je za zadatak.</b> Za svaki zadatak znaj algoritam i <i>zašto</i> radi, jer to pitaju na odbrani.</li>
+      <li><b>Pred lab</b> prođi samoproveru (poglavlje 6) bez gledanja odgovora.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== UKRATKO ============================== -->
+<h1 class="ch" id="ukratko">Ukratko: sve na jednoj strani</h1>
+<div class="cols2 summary">
+  <section>
+    <h4>Signali i sistemi (termin 1)</h4>
+    <ul>
+      <li><b>Signal</b> = funkcija. <b>Sistem</b> = preslikava signal u signal: <m>y = Sx</m>.</li>
+      <li><b>„????“</b> u podeli signala = <b>kvantovan</b> (kontinualno vreme, diskretna amplituda). Digitalan = diskretan i po vremenu i po amplitudi.</li>
+      <li><b>Linearan</b> = aditivan + homogen, pa mora <m>S(0)=0</m>. <b>TI</b>: pomeraj ulaza daje isti pomeraj izlaza. <b>Kauzalan</b>: ne gleda budućnost. <b>Bez memorije</b>: samo <m>x[n]</m>. <b>BIBO</b>: ograničen ulaz daje ograničen izlaz.</li>
+      <li>Kontinualni sistem opisuju <b>diferencijalne</b>, a diskretni <b>diferencne</b> jednačine.</li>
+    </ul>
+    <h4>Konvolucija i filtri (termin 2 + CV02a)</h4>
+    <ul>
+      <li>LTI ⇒ <m>y = x * h</m>, gde je <m>h = S\delta</m> impulsni odziv. <b>Kernel = impulsni odziv filtra.</b></li>
+      <li>Konvolucija <b>okreće</b> kernel, korelacija ne. <code>cv2.filter2D</code> radi <b>korelaciju</b>. Za simetričan kernel su iste.</li>
+      <li>Veličina izlaza: full <m>N{+}K{-}1</m>, valid <m>N{-}K{+}1</m>, same <m>N</m>.</li>
+      <li><b>Box</b> = prosek. <b>Gaus</b> = težinski prosek <m>\tfrac{1}{16}[1\,2\,1;\,2\,4\,2;\,1\,2\,1]</m>. <b>Medijan</b> = sortiraj i uzmi sredinu. Medijan je nelinearan i nema kernel. Zbir kernela je 1, pa se osvetljenost ne menja.</li>
+      <li><b>Gausov šum → Gaus. So i biber → medijan</b> (ekstremi ne utiču na sredinu, a ivice ostaju oštre).</li>
+      <li><m>\delta</m> = identitet. Jedinica desno od centra pomera sliku <b>ulevo</b> (u filter2D). Sobel daje vertikalne ivice. <m>2\delta - \text{box}</m> izoštrava.</li>
+      <li>Konvolucija je komutativna, <b>asocijativna</b>, distributivna, linearna i invarijantna na pomeranje. <b>Korelacija nije asocijativna.</b></li>
+      <li>Gaus je low-pass. <m>G_\sigma * G_\sigma = G_{\sigma\sqrt2}</m>. Separabilan je, a ubrzanje je <m>\tfrac{PQ}{P+Q}</m> (za 9×9 to je 4.5×). Polu-širina kernela ≈ 3σ.</li>
+      <li>Ivice slike: nule, uvijanje (wrap), kopiranje ivice, reflektovanje.</li>
+    </ul>
+  </section>
+  <section>
+    <h4>Furijeova transformacija (termin 2 + CV02b)</h4>
+    <ul>
+      <li><m>F(0,0)</m> = zbir svih piksela (DC). <b>Centar</b> spektra su niske frekvencije, a <b>ivice</b> visoke.</li>
+      <li>DFT 2×2 ima znakove <m>(-1)^{ux+vy}</m>: <m>F_{00}=a{+}b{+}c{+}d</m>, <m>F_{01}=a{-}b{+}c{-}d</m>, <m>F_{10}=a{+}b{-}c{-}d</m>, <m>F_{11}=a{-}b{-}c{+}d</m>.</li>
+      <li><b>Konvolucija u prostoru = množenje u frekvenciji</b> (i obrnuto).</li>
+      <li><b>Amplituda</b> kaže koliko, a <b>faza</b> gde (struktura). „Gebra“ liči na onu sliku čiju <b>fazu</b> nosi.</li>
+      <li>Sinusoida (pruge) daje <b>par tačaka simetričnih oko centra</b>. Linija u slici daje liniju u spektru <b>normalnu</b> na nju. „Poveži slike“: <b>1-D, 2-B, 3-A, 4-E, 5-C</b>.</li>
+      <li>Realna slika ima simetričan spektar: <m>|F(-u,-v)| = |F(u,v)|</m>.</li>
+      <li><b>Nikvist–Šenon:</b> <m>f_s \ge 2 f_{max}</m>. Pre smanjivanja prvo Gaus (low-pass), pa <code>[::2, ::2]</code>.</li>
+      <li><b>Dekonvolucija</b> je deljenje u frekvenciji. Ne radi kad filter ima nule. Gaus je skoro 0 na visokim frekvencijama, pa šum „eksplodira“.</li>
+      <li><b>Hibridne slike:</b> izbliza vidiš visoke frekvencije, a izdaleka samo niske.</li>
+      <li><b>JPEG:</b> YCrCb → boja 2× manja → blokovi 8×8 minus 128 → DCT → kvantizacija → cik-cak + RLE + Hafman. <m>B(0,0)</m> = DC.</li>
+    </ul>
+    <h4>Lab zadaci</h4>
+    <ul class="zad">
+      <li><b>Z1:</b> slika 1 → <code>GaussianBlur</code>, slika 2 → <code>medianBlur(5)</code>, slika 3 → medijan 5→9→15 (bolje: maska + inpaint). Bonus je NL-means.</li>
+      <li><b>Z2:</b> <code>kernel = g @ g.T</code>. FFT slike i kernela na istu veličinu <m>(M{+}k{-}1)\times(N{+}k{-}1)</m>, pa <m>G = F\cdot H</m>, <code>ifft2</code>, <code>real</code> i isecanje od <code>k//2</code>.</li>
+      <li><b>Z3:</b> <code>A = abs(F)</code>, <code>φ = angle(F)</code>, pa <m>F' = \varphi\, e^{jA}</m> i <code>abs(ifft2(F'))</code>. Rezultat izgleda kao šum, jer je struktura bila u fazi.</li>
+      <li><b>Z4:</b> <code>fftshift</code> → <m>S=\log(1{+}|F|)</m> → <m>D = S - \text{blur}(S)</m> → vrhovi su tačke gde je <m>D &gt; 2.2</m>, van centra → <m>F=0</m> → <code>ifftshift</code>, <code>ifft2</code>, <code>real</code>.</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ============================== 1. SIGNALI I SISTEMI ============================== -->
+<h1 class="ch" id="ch1"><span class="num">1</span> Signali i sistemi <small>termin 1</small></h1>
+
+<h2 id="s1-1"><span class="num">1.1</span> Osnovni pojmovi</h2>
+<ul>
+  <li><b>Signal = funkcija.</b> Siva slika je funkcija <m>f(x,y)</m> koja svakom pikselu dodeljuje intenzitet (0–255). Slika u boji ima tri takve funkcije (B, G, R).</li>
+  <li><b>Sistem = ?</b> (pitanje sa slajda) Sistem je funkcija koja <b>preslikava signal u signal</b> (operator): <m>y = Sx</m>. Ulaz i izlaz su cele funkcije, a ne brojevi. Svaki filter je sistem.</li>
+</ul>
+<table class="narrow">
+  <tr><th>ulaz \ izlaz</th><th>Slika</th><th>Model</th></tr>
+  <tr><th>Slika</th><td>Obrada slike (Image Processing)</td><td><b>Računarski vid</b> (Computer Vision)</td></tr>
+  <tr><th>Model</th><td>Računarska grafika</td><td>Komputaciona geometrija</td></tr>
+</table>
+
+<h2 id="s1-2"><span class="num">1.2</span> Podela signala</h2>
+<div class="two">
+  <table class="narrow">
+    <tr><th>ulaz (vreme) \ izlaz (amplituda)</th><th>diskretan</th><th>kontinualan</th></tr>
+    <tr><th>diskretan</th><td><b>digitalan</b></td><td>diskretan (odabran)</td></tr>
+    <tr><th>kontinualan</th><td class="hl"><b>???? = kvantovan</b></td><td>kontinualan (analogni)</td></tr>
+  </table>
+  <div class="box test">
+    <div class="t">Na testu</div>
+    <b>„????“ = kvantovan (kvantizovan) signal</b>: vreme je kontinualno, a amplituda uzima samo diskretne vrednosti. Digitalna slika je <b>digitalan</b> signal: diskretna je po prostoru (pikseli) i po amplitudi (0–255).
+  </div>
+</div>
+
+<h2 id="s1-3"><span class="num">1.3</span> Osobine sistema</h2>
+<table class="props">
+  <tr><th style="width:17%">Osobina</th><th style="width:38%">Definicija</th><th>Kako brzo proveriš</th></tr>
+  <tr><td><b>Linearnost</b></td><td>aditivnost <m>S(x+y)=Sx+Sy</m><br><b>i</b> homogenost <m>S(ax)=a\,Sx</m></td><td>Prvo proveri <m>S(0)=0</m>. Ako ima <m>+\text{konst}</m>, <m>x^2</m>, <m>|x|</m>, medijan ili max, sistem <b>nije</b> linearan.</td></tr>
+  <tr><td><b>Vremenska (prostorna) invarijantnost</b></td><td>pomeraj ulaza daje isti pomeraj izlaza:<br><m>{S\{x(t+T)\} = (Sx)(t+T)}</m></td><td>Ako se <m>n</m> javlja <b>van</b> argumenta <m>x(\cdot)</m> (npr. <m>n\,x[n]</m>) ili je argument <m>x[-n]</m>, <m>x[2n]</m>, sistem <b>nije</b> TI.</td></tr>
+  <tr><td><b>Kauzalnost</b></td><td>izlaz u <m>t</m> zavisi samo od ulaza u <m>t</m> i ranije (ne od budućnosti)</td><td>Ima li <m>x[n+1]</m> ili <m>x[n+k]</m> za <m>k&gt;0</m>? Ako ima, sistem <b>nije</b> kauzalan.</td></tr>
+  <tr><td><b>Bez memorije</b></td><td>izlaz u <m>t</m> zavisi <b>samo</b> od ulaza u istom trenutku <m>t</m></td><td>Bilo koje <m>x[n-1]</m>, <m>x[n+1]</m> ili suma znači da sistem <b>ima</b> memoriju.</td></tr>
+  <tr><td><b>Stabilnost (BIBO)</b></td><td>ograničen ulaz ⇒ ograničen izlaz:<br><m>{\forall t\ |x(t)|&lt;\infty \Rightarrow |y(t)|&lt;\infty}</m></td><td>Probaj <m>x[n]=1</m>. Ako izlaz raste u <m>\infty</m> (<m>n\,x[n]</m>, akumulator), sistem je <b>nestabilan</b>.</td></tr>
+  <tr><td><b>Invertibilnost</b></td><td><m>y = Sx,\ \exists S'\colon\ x = S'y</m></td><td>Gubi li se informacija? <m>x^2</m> (znak), <m>|x|</m>, <m>0\cdot x</m> i medijan <b>nisu</b> invertibilni.</td></tr>
+</table>
+<p class="note">Bez memorije ⇒ kauzalan, ali obrnuto ne važi (<m>x[n-1]</m> je kauzalan, a ima memoriju).</p>
+
+<div class="keep">
+<h2 id="s1-4"><span class="num">1.4</span> Vežba: osobine poznatih sistema</h2>
+<p>Pokrij desni deo tabele i pokušaj sam.</p>
+<table class="sys">
+  <tr><th>Sistem</th><th>Lin.</th><th>TI</th><th>Kauz.</th><th>Bez mem.</th><th>Stab.</th><th>Inv.</th></tr>
+  <tr><td><m>y[n]=2x[n]</m></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+  <tr><td><m>y[n]=x[n]+3</m></td><td class="x">✗ <small>S(0)=3</small></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+  <tr><td><m>y[n]=x[n]^2</m></td><td class="x">✗</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="x">✗ <small>znak</small></td></tr>
+  <tr><td><m>y[n]=x[n-1]</m></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="x">✗</td><td class="y">✓</td><td class="y">✓</td></tr>
+  <tr><td><m>y[n]=x[n+1]</m></td><td class="y">✓</td><td class="y">✓</td><td class="x">✗</td><td class="x">✗</td><td class="y">✓</td><td class="y">✓</td></tr>
+  <tr><td><m>y[n]=n\,x[n]</m></td><td class="y">✓</td><td class="x">✗</td><td class="y">✓</td><td class="y">✓</td><td class="x">✗</td><td class="x">✗ <small>n=0</small></td></tr>
+  <tr><td><m>y[n]=\sum_{k\le n} x[k]</m> <small>(akumulator)</small></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="x">✗</td><td class="x">✗</td><td class="y">✓ <small><m>x[n]=y[n]-y[n-1]</m></small></td></tr>
+  <tr><td><m>y[n]=x[-n]</m></td><td class="y">✓</td><td class="x">✗</td><td class="x">✗</td><td class="x">✗</td><td class="y">✓</td><td class="y">✓</td></tr>
+  <tr><td><m>y[n]=x[2n]</m></td><td class="y">✓</td><td class="x">✗</td><td class="x">✗</td><td class="x">✗</td><td class="y">✓</td><td class="x">✗ <small>gubi neparne</small></td></tr>
+  <tr><td>box / Gausov filter</td><td class="y">✓</td><td class="y">✓</td><td class="x">✗ <small>obe strane</small></td><td class="x">✗</td><td class="y">✓</td><td class="x">✗*</td></tr>
+  <tr><td>medijan filter</td><td class="x">✗</td><td class="y">✓</td><td class="x">✗</td><td class="x">✗</td><td class="y">✓</td><td class="x">✗</td></tr>
+</table>
+</div>
+<p class="note">* Box ima nule u spektru, pa nije invertibilan. Gaus teorijski jeste invertibilan (nema nula), ali u praksi nije, jer je na visokim frekvencijama skoro 0 (vidi dekonvoluciju, 3.9).</p>
+
+<div class="two">
+  <div>
+    <h3>Kako se dokazuje da sistem <u>nije</u> TI</h3>
+    <p>Primer <m>y[n]=n\,x[n]</m>:</p>
+    <ol>
+      <li>Pomeri ulaz: <m>x_1[n]=x[n-n_0]</m> ⇒ <m>Sx_1 = n\,x[n-n_0]</m></li>
+      <li>Pomeri izlaz: <m>y[n-n_0] = (n-n_0)\,x[n-n_0]</m></li>
+      <li>Pošto je <m>n \ne n-n_0</m>, sistem <b>nije</b> TI.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>Kako se dokazuje linearnost</h3>
+    <p>Primer <m>y[n]=2x[n-1]</m>:</p>
+    <M>\begin{aligned}S(a x_1 + b x_2) &= 2\big(a x_1[n-1] + b x_2[n-1]\big)\\ &= a\,Sx_1 + b\,Sx_2 \;\checkmark\end{aligned}</M>
+    <p>A <m>y[n]=3x[n-2]+1</m> <b>nije</b> linearan, jer je <m>S(0)=1\neq 0</m>.</p>
+  </div>
+</div>
+
+<h2 id="s1-5"><span class="num">1.5</span> Predstavljanje sistema</h2>
+<div class="two">
+  <div>
+    <p><b>Kontinualni</b> sistem se opisuje skupom <b>diferencijalnih</b> jednačina:</p>
+    <M>\sum_{i=0}^{n} a_i \frac{d^i y(t)}{dt^i}=\sum_{i=0}^{m} b_i \frac{d^i x(t)}{dt^i}</M>
+  </div>
+  <div>
+    <p><b>Diskretni</b> sistem se opisuje skupom <b>diferencnih</b> jednačina:</p>
+    <M>\sum_{i=0}^{k} a_i\, y[n-i]=\sum_{i=0}^{l} b_i\, x[n-i]</M>
+  </div>
+</div>
+<p>Primer: <m>y[n]-0.5\,y[n-1]=x[n]</m> znači <m>a_0=1,\ a_1=-0.5,\ b_0=1</m>.</p>
+
+<!-- ============================== 2. KONVOLUCIJA I FILTRI ============================== -->
+<h1 class="ch flow" id="ch2"><span class="num">2</span> LTI sistemi, konvolucija i filtri <small>termin 2 + predavanje CV02a</small></h1>
+
+<h2 id="s2-1"><span class="num">2.1</span> LTI sistemi i impulsni odziv</h2>
+<ul>
+  <li><b>LTI</b> = linearan + vremenski (prostorno) invarijantan.</li>
+  <li><b>Dirakov impuls:</b> <m>\delta(t)=0</m> za <m>t\neq0</m> i <m>\int_{-\infty}^{+\infty}\delta(t)\,dt=1</m>. Diskretno je <m>\delta[n]=1</m> za <m>n=0</m>, a inače 0. U 2D je to slika sa jednim belim pikselom.</li>
+  <li><b>Impulsni odziv:</b> <m>h(t)=S\delta(t)</m>, tj. ono što sistem vrati kad mu daš impuls.</li>
+</ul>
+<div class="box zapamti">
+  <div class="t">Najvažnije u terminu 2</div>
+  <b>Teorema o LTI sistemima:</b> <m>y(t)=x(t)*h(t)</m>. LTI sistem je <b>potpuno opisan svojim impulsnim odzivom</b>.<br>
+  <b>Kernel = impulsni odziv sistema (filtra).</b> Zato je filtriranje slike isto što i konvolucija slike sa kernelom.<br>
+  <span class="muted">Zašto: svaki signal je zbir pomerenih i skaliranih impulsa. Linearnost i invarijantnost znače da je izlaz zbir pomerenih i skaliranih <m>h</m>, a to je upravo konvolucija.</span>
+</div>
+
+<h2 id="s2-2"><span class="num">2.2</span> Konvolucija</h2>
+<M>(f*g)(t)=\int_{-\infty}^{t} f(\tau)\,g(t-\tau)\,d\tau \qquad\qquad (f*g)[n]=\sum_{k=-\infty}^{n} f[k]\,g[n-k]</M>
+<p class="note">Ovako piše na slajdu: gornja granica je <m>t</m> (odnosno <m>n</m>), što važi za kauzalan sistem. Opšti oblik ima granice od <m>-\infty</m> do <m>+\infty</m>.</p>
+<div class="two">
+  <div>
+    <h3>Recept (ručno)</h3>
+    <ol>
+      <li><b>Okreni kernel</b> (u 1D obrni redosled, a u 2D ga zarotiraj za 180°).</li>
+      <li>Postavi ga na poziciju i pomnoži element po element sa delom slike ispod njega.</li>
+      <li><b>Saberi</b>. To je jedan izlazni piksel. Pomeri kernel i ponovi.</li>
+    </ol>
+    <p><b>1D primer:</b> <m>[1,2,3]*[1,1]</m>: <m>n{=}0{:}\ 1</m>, <m>n{=}1{:}\ 1{+}2=3</m>, <m>n{=}2{:}\ 2{+}3=5</m>, <m>n{=}3{:}\ 3</m>, pa je rezultat <b>[1, 3, 5, 3]</b>.</p>
+  </div>
+  <div>
+    <h3>Veličina izlaza (slika <m>N</m>, kernel <m>K</m>)</h3>
+    <table class="narrow">
+      <tr><th>režim</th><th>veličina</th><th>primer</th></tr>
+      <tr><td><b>full</b></td><td><m>N+K-1</m></td><td>3 i 2 → 4</td></tr>
+      <tr><td><b>valid</b> <small>(kernel ceo u slici)</small></td><td><m>N-K+1</m></td><td>7×7 i 3×3 → 5×5</td></tr>
+      <tr><td><b>same</b> <small>(ivice se dopune)</small></td><td><m>N</m></td><td>ovo radi OpenCV</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2 id="s2-3"><span class="num">2.3</span> Korelacija i konvolucija</h2>
+<M>\text{korelacija:}\ \ h[m,n]=\sum_{k,l} f[k,l]\; I[m+k,\,n+l] \qquad\quad \text{konvolucija:}\ \ h[m,n]=\sum_{k,l} f[k,l]\; I[m-k,\,n-l]</M>
+<ul>
+  <li>Razlika je samo u znaku: konvolucija „okreće“ kernel. <b>Iste su kad je kernel simetričan</b> (box, Gaus, kernel sa slajda „Kernel“).</li>
+  <li>Formula na slajdovima predavanja je <b>korelacija</b>, a <code>cv2.filter2D</code> takođe radi <b>korelaciju</b>.</li>
+  <li>Prava konvolucija u OpenCV-u: <code>cv2.filter2D(img, -1, cv2.flip(kernel, -1))</code> (<code>flip(-1)</code> rotira kernel za 180°).</li>
+</ul>
+
+<h2 id="s2-4"><span class="num">2.4</span> Ručni primer: 2D konvolucija sa slajda „Kernel“</h2>
+{{grid:kernel}}
+<p>Zeleno polje <m>(0,3)</m>: prozor <m>I[0{:}3,\ 3{:}6]</m> (crveno) pomnožen sa <m>K</m> element po element. <m>K</m> ima jedinice u uglovima i u centru, pa se saberu samo ta polja prozora: <m>1+0+1+1+1 = \mathbf{4}</m>. Izlaz je 5×5, jer je ovo „valid“ konvolucija: <m>7-3+1=5</m>. Kernel je simetričan, pa ga nije bitno okretati.</p>
+
+<h2 id="s2-5"><span class="num">2.5</span> Box, Gausov i medijan filter</h2>
+<div class="three">
+  <div class="card">
+    <div class="ct">Box (mean)</div>
+    <M>\dfrac{1}{9}\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}</M>
+    <p>Srednja vrednost svih piksela iz okoline. <b>Linearan.</b> Zamućuje i briše oštre ivice.</p>
+  </div>
+  <div class="card">
+    <div class="ct">Gausov</div>
+    <M>\dfrac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}</M>
+    <p>Kernel ima Gausovu raspodelu (5×5 verzija ima <m>\tfrac{1}{273}</m>). Bliži pikseli imaju veću težinu. <b>Linearan.</b></p>
+  </div>
+  <div class="card">
+    <div class="ct">Medijan</div>
+    <p class="center"><i>nema kernel</i></p>
+    <p>Sortiraj vrednosti iz okoline i uzmi srednju. <b>Nelinearan.</b> Ne pravi nove vrednosti i čuva ivice.</p>
+  </div>
+</div>
+<p><b>Zbir elemenata kernela je 1</b> (otuda <m>\tfrac19</m>, <m>\tfrac1{16}</m>, <m>\tfrac1{273}</m>), pa se ukupna osvetljenost slike ne menja.</p>
+
+<div class="two">
+  <div>
+    <h3>Ista okolina, tri filtra (slajd „Medijan filtar“)</h3>
+    {{grid:okolina}}
+  </div>
+  <div>
+    <table class="narrow">
+      <tr><th>filter</th><th>račun</th><th>rezultat</th></tr>
+      <tr><td>box</td><td><m>413/9</m></td><td><b>45.9</b></td></tr>
+      <tr><td>Gaus <m>\tfrac1{16}</m></td><td><m>758/16</m></td><td><b>47.4</b></td></tr>
+      <tr><td>medijan</td><td>5 14 17 29 <b>38</b> 42 66 91 111</td><td><b>38</b></td></tr>
+    </table>
+    <p class="note">Medijan nije linearan: <m>\mathrm{med}([0,0,1]+[1,0,0]) = \mathrm{med}([1,0,1]) = 1</m>, a <m>\mathrm{med}([0,0,1])+\mathrm{med}([1,0,0]) = 0</m>.</p>
+  </div>
+</div>
+
+<table>
+  <tr><th style="width:20%">Šum</th><th style="width:26%">Kako izgleda</th><th style="width:16%">Filter</th><th>Zašto</th></tr>
+  <tr><td><b>Gausov</b> (aditivni)</td><td>sitno zrnce po celoj slici</td><td><b>Gausov</b> (ili box)</td><td>usrednjavanje poništi slučajna odstupanja. Gaus je bolji od box-a, jer bliži pikseli imaju veću težinu</td></tr>
+  <tr><td><b>So i biber</b> (impulsni)</td><td>retki potpuno crni i beli pikseli</td><td><b>medijan</b></td><td>ekstremi posle sortiranja odu na krajeve niza i ne utiču na sredinu. Box bi tačku samo razmazao u mrlju</td></tr>
+</table>
+
+<h2 id="s2-6"><span class="num">2.6</span> Primeri sa predavanja: slika 10×10</h2>
+{{grid:box10}}
+<div class="two">
+  <div>
+    <ul>
+      <li><b>Box, prvo „?“</b> <m>h[6,4]</m> (narandžasti prozor): <m>[90,0,90;\ 90,90,90;\ 0,0,0]</m>, zbir 450, pa je <m>450/9=\mathbf{50}</m>.</li>
+      <li><b>Box, drugo „?“</b> <m>h[4,6]</m> (plavi prozor): svih devet vrednosti je 90, pa je <m>810/9=\mathbf{90}</m>.</li>
+      <li><b>Medijan „?“</b> <m>h[6,4]</m> (isti prozor kao prvo „?“): sortirano 0 0 0 0 <b>90</b> 90 90 90 90, pa je rezultat <b>90</b>.</li>
+    </ul>
+    <p class="note">Indeksi su <m>[\text{red},\text{kolona}]</m> i kreću od 0. Formula na slajdu je korelacija, ali je box simetričan, pa je svejedno.</p>
+  </div>
+  <div class="box zapamti">
+    <div class="t">Prednost medijana</div>
+    Medijan 3×3 na ovoj slici <b>popuni rupu</b> (0 u belom kvadratu) i <b>obriše usamljeni beli piksel</b>, a ivice kvadrata ostanu oštre. Box ih samo razmaže. Sa slajdova: box 3×3 ne skida so i biber, box 11×11 sve zamuti, a medijan 3×3 očisti šum. Što je veći prozor medijana, to se gubi više sitnih detalja.
+  </div>
+</div>
+
+<h2 id="s2-7"><span class="num">2.7</span> „Šta radi ovaj filter?“</h2>
+<table class="filters">
+  <tr><th style="width:24%">Kernel (u <code>filter2D</code>)</th><th>Rezultat</th></tr>
+  <tr><td><M>\begin{bmatrix}0&0&0\\0&1&0\\0&0&0\end{bmatrix}</M></td><td><b>Nema promene.</b> Jedinični impuls je identitet: <m>a*\delta = a</m>.</td></tr>
+  <tr><td><M>\begin{bmatrix}0&0&0\\0&0&1\\0&0&0\end{bmatrix}</M></td><td><b>Slika je pomerena za 1 piksel ulevo</b>, jer je <m>h[m,n]=I[m,n+1]</m>: svaki piksel uzima vrednost suseda sa desne strane (korelacija). Prava konvolucija istim kernelom pomerila bi sliku udesno.</td></tr>
+  <tr><td><M>\begin{bmatrix}1&0&-1\\2&0&-2\\1&0&-1\end{bmatrix}</M></td><td><b>Sobel: vertikalne ivice</b> (uzima se apsolutna vrednost, jer prelaz tamno→svetlo daje negativan broj). Transponovan Sobel <m>[1,2,1;\,0,0,0;\,-1,-2,-1]</m> daje <b>horizontalne ivice</b>.</td></tr>
+  <tr><td><M>\begin{bmatrix}0&0&0\\0&2&0\\0&0&0\end{bmatrix}-\tfrac19\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}</M></td><td><b>Izoštravanje (sharpening).</b> <m>2I-\text{blur}(I) = I + (I - \text{blur}(I))</m>, tj. original + detalji. Ističe razlike u odnosu na lokalnu srednju vrednost. Zbir kernela je 1, pa se osvetljenost ne menja.</td></tr>
+</table>
+
+<h2 id="s2-8"><span class="num">2.8</span> Svojstva konvolucije</h2>
+<div class="two">
+  <ul>
+    <li><b>Komutativnost:</b> <m>a*b=b*a</m></li>
+    <li><b>Asocijativnost:</b> <m>a*(b*c)=(a*b)*c</m>. Više filtera zaredom <m>(((a*b_1)*b_2)*b_3)</m> isto je što i <b>jedan</b> kombinovani filter <m>a*(b_1*b_2*b_3)</m>, a to je mnogo brže.</li>
+    <li><b>Distributivnost:</b> <m>a*(b+c)=a*b+a*c</m></li>
+    <li><b>Množenje konstantom:</b> <m>ka*b=a*kb=k(a*b)</m></li>
+  </ul>
+  <ul>
+    <li><b>Identitet:</b> <m>e=[0,0,1,0,0]</m>, <m>a*e=a</m></li>
+    <li><b>Linearnost:</b> <code>filter2D(I, f1+f2) = filter2D(I, f1) + filter2D(I, f2)</code></li>
+    <li><b>Invarijantnost na pomeranje:</b> <code>filter2D(I, shift(f)) = shift(filter2D(I, f))</code></li>
+    <li><b>Korelacija NIJE asocijativna!</b> (piše na slajdu)</li>
+  </ul>
+</div>
+<div class="box zapamti"><div class="t">Rečenica sa slajda</div>Bilo koji linearni operator invarijantan na pomeranje može se predstaviti kao konvolucija. (To je ista teorema kao <m>y=x*h</m>.)</div>
+
+<h2 id="s2-9"><span class="num">2.9</span> Gausov filter</h2>
+<div class="two">
+  <div>
+    <M>G_\sigma(x,y)=\frac{1}{2\pi\sigma^2}\,\exp\!\left(-\frac{x^2+y^2}{2\sigma^2}\right)</M>
+    {{grid:gaus5}}
+    <p class="cap">5×5, σ = 1 (tabela sa slajda): centar je 0.159, a ugao 0.003.</p>
+  </div>
+  <div>
+    <ul>
+      <li>Susedni pikseli utiču <b>u zavisnosti od blizine</b>.</li>
+      <li>Uklanja visoke frekvencije, pa je to <b>niskopropusni (low-pass)</b> filter i slika se zamuti.</li>
+      <li><b>Gaus * Gaus = Gaus.</b> Dve konvolucije sa σ daju jednu sa <b>σ√2</b> (opšte: <m>\sigma=\sqrt{\sigma_1^2+\sigma_2^2}</m>). Ponavljanje malog zamućenja isto je što i jedno veće.</li>
+      <li><b>Separabilan:</b> 2D Gaus je proizvod dva 1D Gausa, pa se radi konvolucija po redovima, pa po kolonama.</li>
+      <li>Slika <m>M\times N</m>, filter <m>P\times Q</m>: 2D košta <m>\approx MNPQ</m>, a separabilno <m>\approx MN(P+Q)</m> operacija. <b>Ubrzanje <m>=\frac{PQ}{P+Q}</m></b>: za 9×9 je <m>81/18=4.5\times</m>, a za 7×7 je <m>49/14=3.5\times</m>.</li>
+      <li><b>Veličina:</b> vrednosti na krajevima treba da budu ≈ 0, pa je polu-širina ≈ <b>3σ</b> (kernel ≈ 6σ+1, npr. za σ = 2 to je 13×13).</li>
+      <li>OpenCV: <code>cv2.GaussianBlur(img, (k, k), sigma)</code>. <code>cv2.getGaussianKernel(k, sigma)</code> vraća <b>1D vektor</b> k×1, a 2D se dobija sa <code>g @ g.T</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="s2-10"><span class="num">2.10</span> Ivični pikseli</h2>
+<p>Kad filter izađe van slike, potrebna je ekstrapolacija. Primer: niz <code>[1 2 3 4]</code> dopunjen sa po 2 piksela.</p>
+<table class="narrow borders">
+  <tr><th>način (slajd)</th><th>OpenCV</th><th>rezultat</th></tr>
+  <tr><td>van slike 0 (crni pikseli)</td><td><code>BORDER_CONSTANT</code></td><td class="mono">0 0 │ 1 2 3 4 │ 0 0</td></tr>
+  <tr><td>uviti sliku u krug</td><td><code>BORDER_WRAP</code></td><td class="mono">3 4 │ 1 2 3 4 │ 1 2</td></tr>
+  <tr><td>kopiranje ivice</td><td><code>BORDER_REPLICATE</code></td><td class="mono">1 1 │ 1 2 3 4 │ 4 4</td></tr>
+  <tr><td>reflektovanje oko ivice</td><td><code>BORDER_REFLECT</code></td><td class="mono">2 1 │ 1 2 3 4 │ 4 3</td></tr>
+  <tr><td colspan="2"><i>podrazumevano u OpenCV-u</i>: <code>BORDER_REFLECT_101</code></td><td class="mono">3 2 │ 1 2 3 4 │ 3 2</td></tr>
+</table>
+
+<h2 id="s2-11"><span class="num">2.11</span> Nelinearni filtri i CNN</h2>
+<ul>
+  <li><b>Median, min, max, range</b> su filtri zasnovani na <b>rangiranju</b> (sortiranju) vrednosti piksela u prozoru.</li>
+  <li><b>Da li je median konvolucioni filter? Nije</b>, jer se zasniva na sortiranju, nije linearan i nema kernel. Zato ne može da se primeni ni preko Furijea.</li>
+  <li><b>Prednosti mediana u odnosu na box:</b> uklanja so i biber, čuva ivice i ne izmišlja nove vrednosti.</li>
+  <li><b>CNN:</b> konvolucija je osnovna operacija konvolucionih neuronskih mreža. Mreža <b>uči</b> kernele, tj. sama otkriva koje karakteristike (features) nose korisnu informaciju.</li>
+</ul>
+
+<!-- ============================== 3. FURIJE ============================== -->
+<h1 class="ch flow" id="ch3"><span class="num">3</span> Furijeova transformacija i frekventni domen <small>termin 2 + predavanje CV02b</small></h1>
+
+<h2 id="s3-1"><span class="num">3.1</span> Ideja i formule</h2>
+<p>Furijeova transformacija prevodi signal iz <b>prostornog</b> (vremenskog) u <b>frekventni</b> (spektralni) domen.</p>
+<M>X(j\omega)=\int_{-\infty}^{+\infty} x(t)\,e^{-j\omega t}\,dt \qquad\qquad F(u,v)=\sum_{x=0}^{M-1}\sum_{y=0}^{N-1} f(x,y)\,e^{-j2\pi\,(ux/M\,+\,vy/N)}</M>
+<div class="two">
+  <ul>
+    <li><b>Ojler:</b> <m>e^{-j\theta}=\cos\theta-j\sin\theta</m>. Napamet: <m>e^{0}=1</m>, <m>e^{-j\pi/2}=-j</m>, <m>e^{-j\pi}=-1</m>, <m>e^{-j3\pi/2}=j</m>, <m>e^{-j2\pi}=1</m>.</li>
+    <li><m>F</m> je <b>kompleksan</b>: <m>F=A\,e^{j\varphi}</m>.
+      <ul>
+        <li><b>amplituda</b> <m>A=|F|=\sqrt{\mathrm{Re}^2+\mathrm{Im}^2}</m> kaže <b>koliko</b> ima te frekvencije</li>
+        <li><b>faza</b> <m>\varphi=\tan^{-1}\frac{\mathrm{Im}}{\mathrm{Re}}</m> kaže <b>gde</b> je, tj. nosi strukturu</li>
+      </ul>
+    </li>
+    <li><b><m>F(0,0)</m> = zbir svih piksela</b>: DC komponenta (<m>M\cdot N</m> × srednja osvetljenost).</li>
+  </ul>
+  <ul>
+    <li><b>Prikaz spektra:</b> <code>fftshift</code> pomera DC u <b>centar</b>, a <m>\log(1+|F|)</m> je potreban jer je opseg ogroman (DC je redovima veličine jači od ostalog, pa bi se bez log-a video samo jedan beli piksel).</li>
+    <li><b>Centar</b> su niske frekvencije (glatke površine), a <b>dalje od centra</b> visoke (ivice, detalji, šum).</li>
+  </ul>
+</div>
+<pre class="py">F = np.fft.fft2(img.astype(np.float64))     # 2D FFT, rezultat je kompleksan
+Fs = np.fft.fftshift(F)                      # DC u centar (za prikaz i maske)
+spektar = np.log1p(np.abs(Fs))               # log(1 + |F|), za prikaz
+A, faza = np.abs(F), np.angle(F)             # amplituda i faza
+img2 = np.real(np.fft.ifft2(np.fft.ifftshift(Fs)))   # nazad u prostorni domen</pre>
+
+<h2 id="s3-2"><span class="num">3.2</span> Ručni DFT 2×2 (sigurno pitanje na testu)</h2>
+<div class="two">
+  <div>
+    <p>Za <m>M=N=2</m> eksponent postaje <m>e^{-j\pi(ux+vy)}=(-1)^{ux+vy}</m>, pa je sve samo <b>sabiranje i oduzimanje</b>. Ovde je <m>x</m> red, a <m>y</m> kolona, kao na slajdu i u NumPy-ju.</p>
+    <M>f=\begin{bmatrix}a&b\\c&d\end{bmatrix}\quad\Rightarrow\quad \begin{aligned}F(0,0)&=a+b+c+d\\F(0,1)&=a-b+c-d\\F(1,0)&=a+b-c-d\\F(1,1)&=a-b-c+d\end{aligned}</M>
+    <p class="note">Znakovi: <m>F(0,1)</m> menja znak po koloni, <m>F(1,0)</m> po redu, a <m>F(1,1)</m> kao šahovska tabla. Inverzna transformacija ide istim znakovima i deli se sa 4.</p>
+  </div>
+  <div>
+    <p><b>Primer sa slajda:</b></p>
+    <M>f=\begin{bmatrix}1&2\\3&4\end{bmatrix}:\qquad \begin{aligned}F(0,0)&=1+2+3+4=10\\F(0,1)&=1-2+3-4=-2\\F(1,0)&=1+2-3-4=-4\\F(1,1)&=1-2-3+4=0\end{aligned}</M>
+    <M>\Rightarrow\quad F=\begin{bmatrix}10&-2\\-4&0\end{bmatrix}</M>
+    <div class="box zamka"><div class="t">Greška u slajdu</div>Na poslednjem slajdu primera u naslovu piše <m>F(1,0)</m>, a računa se <m>F(1,1)=0</m>.</div>
+  </div>
+</div>
+<p><b>Vežbaj:</b> (1) <m>[5,5;\,5,5]</m> (2) <m>[2,0;\,0,2]</m> (3) <m>[1,0;\,0,0]</m> (4) <m>[4,2;\,2,0]</m></p>
+<p class="solutions">Rešenja: (1) <m>[20,0;\,0,0]</m>, jer konstantna slika ima <b>samo DC</b>. (2) <m>[4,0;\,0,4]</m>. (3) <m>[1,1;\,1,1]</m>: <b>impuls ima ravan spektar</b>, tj. sadrži sve frekvencije podjednako. (4) <m>[8,4;\,4,0]</m>.</p>
+
+<h2 id="s3-3"><span class="num">3.3</span> Teorema o konvoluciji</h2>
+<M>\mathcal{F}[f*g]=\mathcal{F}[f]\cdot\mathcal{F}[g] \qquad\quad \mathcal{F}[f\cdot g]=\mathcal{F}[f]*\mathcal{F}[g] \qquad\quad f*g=\mathcal{F}^{-1}\big[\mathcal{F}[f]\cdot\mathcal{F}[g]\big]</M>
+<div class="two">
+  <ul>
+    <li><b>Konvolucija u prostoru = množenje u frekvenciji</b>, i obrnuto: množenje u prostoru = konvolucija u frekvenciji.</li>
+    <li><b>Zašto je bitna:</b> konvolucija velikim kernelom je spora (<m>\sim N^2K^2</m>), a FFT + množenje + IFFT je brzo (<m>\sim N^2\log N</m>).</li>
+    <li>Filtriranje u frekventnom domenu: <b>FFT → ažuriranje (množenje) spektra → inverzna FFT</b>.</li>
+  </ul>
+  <ul>
+    <li>Furijeova transformacija Gausa je <b>opet Gaus</b>. Širok u prostoru znači uzak u frekvenciji, pa jače zamućenje ostavlja manje frekvencija. Gaus je <b>niskopropusni</b> filter.</li>
+    <li class="warn"><b>Zamka:</b> proizvod DFT-ova daje <b>kružnu</b> konvoluciju (slika se „obmota“). Za običnu konvoluciju obe stvari se dopune nulama do <m>(M+K-1)\times(N+K-1)</m>. Vidi Zadatak 2.</li>
+  </ul>
+</div>
+
+<h2 id="s3-4"><span class="num">3.4</span> Furijeova serija</h2>
+<div class="two">
+  <div>
+    <ul>
+      <li>Furije (1807): svaka (univarijantna) funkcija može se predstaviti kao <b>težinska suma sinusa i kosinusa</b> različitih frekvencija. Gradivni blok je <m>A\sin(\omega t+\varphi)</m>.</li>
+      <li>Ako se doda dovoljno blokova, može se predstaviti bilo koji signal.</li>
+      <li><b>Pravougaoni signal</b> sadrži samo neparne harmonike: <m>\tfrac{4}{\pi}\left(\sin t+\tfrac13\sin3t+\tfrac15\sin5t+\dots\right)</m>.</li>
+      <li>Muzika je skup frekvencija različitih amplituda. Furijeove osnove za slike su pruge različitih pravaca i gustina: što su dalje od centra, to su promene brže.</li>
+    </ul>
+  </div>
+  <figure class="plot"><img src="img/fs_kvadrat.svg" alt=""><figcaption>Što više sinusa saberemo, to smo bliže pravougaonom signalu.</figcaption></figure>
+</div>
+
+<h2 id="s3-5"><span class="num">3.5</span> Amplituda i faza</h2>
+<div class="two">
+  <ul>
+    <li><b>Amplituda</b> je jačina signala za određenu frekvenciju.</li>
+    <li><b>Faza</b> (indirektno) čuva <b>prostornu informaciju</b>: gde su ivice i oblici.</li>
+    <li>Amplitudni spektri prirodnih slika su <b>dosta slični</b>: jaki na niskim frekvencijama i opadaju ka višim. Zato je većina informacija u <b>fazi</b> (nije jasno zašto).</li>
+    <li>Kod <b>muzike je obrnuto</b>: bitne su amplitude, a ne faze.</li>
+  </ul>
+  <div class="box test">
+    <div class="t">Na testu: „Gebra“</div>
+    <b>Faza zebre + amplituda geparda</b> izgleda kao <b>zebra</b>.<br><b>Faza geparda + amplituda zebre</b> izgleda kao <b>gepard</b>.<br>
+    Slika liči na onu čiju <b>fazu</b> koristi. Isto pokazuje Zadatak 3.
+  </div>
+</div>
+
+<h2 id="s3-6"><span class="num">3.6</span> Kako se čita spektar</h2>
+<p><b>Šta znači piksel <m>(u,v)</m> u slici spektra?</b> <b>Položaj</b> je frekvencija i pravac talasa: dalje od centra znači brže promene, a pravac od centra je pravac promene. <b>Intenzitet</b> je amplituda, tj. koliko te frekvencije ima u slici.</p>
+<figure>
+  <div class="figrow" style="--n:8">
+    <div><img src="img/sp_vert.png" alt=""></div><div><img src="img/sp_vert_F.png" alt=""></div>
+    <div><img src="img/sp_horiz.png" alt=""></div><div><img src="img/sp_horiz_F.png" alt=""></div>
+    <div><img src="img/sp_kose.png" alt=""></div><div><img src="img/sp_kose_F.png" alt=""></div>
+    <div><img src="img/sp_gaus.png" alt=""></div><div><img src="img/sp_gaus_F.png" alt=""></div>
+  </div>
+  <figcaption>Slika i njen spektar (|F|, centriran): vertikalne pruge daju tačke <b>levo-desno</b>, horizontalne <b>gore-dole</b>, a kose daju tačke na pravcu <b>normalnom</b> na pruge. Srednja tačka je DC. Gausova mrlja ima Gausov spektar.</figcaption>
+</figure>
+<div class="two">
+  <div class="box zapamti">
+    <div class="t">Pravila</div>
+    <ul class="tight">
+      <li>Jedna sinusoida (pruge) daje <b>par tačaka simetričnih oko centra</b>.</li>
+      <li>Linija ili ivica u slici daje liniju u spektru <b>normalnu</b> (pod 90°) na nju.</li>
+      <li><b>Periodični šum</b> = svetle tačke van centra, uvek u parovima. Na tome se zasniva Zadatak 4.</li>
+    </ul>
+  </div>
+  <table class="narrow match">
+    <tr><th colspan="3">„Poveži slike“ (CV02b): <b>1-D, 2-B, 3-A, 4-E, 5-C</b></th></tr>
+    <tr><td>1 → D</td><td>mala mrlja</td><td>Gaus daje Gaus</td></tr>
+    <tr><td>2 → B</td><td>cveće</td><td>detalji na sve strane, pa je spektar širok i okrugao</td></tr>
+    <tr><td>3 → A</td><td>vertikalni pravougaonici</td><td>energija levo i desno</td></tr>
+    <tr><td>4 → E</td><td>more i horizont</td><td>horizontalne linije, pa je spektar izdužen vertikalno</td></tr>
+    <tr><td>5 → C</td><td>rešetka</td><td>i vertikalne i horizontalne ivice, pa spektar ima oblik „krsta“</td></tr>
+  </table>
+</div>
+
+<h2 id="s3-7"><span class="num">3.7</span> Svojstva Furijeove transformacije</h2>
+<ul>
+  <li><b>Linearnost:</b> <m>\mathcal{F}[a\,x(t)+b\,y(t)]=a\,\mathcal{F}[x(t)]+b\,\mathcal{F}[y(t)]</m></li>
+  <li><b>Teorema konvolucije:</b> FT konvolucije dve funkcije je proizvod njihovih FT: <m>\mathcal{F}[g*h]=\mathcal{F}[g]\,\mathcal{F}[h]</m></li>
+  <li><b>FT realnog signala je simetrična oko centra:</b> <m>|F(-u,-v)|=|F(u,v)|</m>. Zato šum dolazi u parovima tačaka.</li>
+  <li><b>Energija signala jednaka je energiji njegove FT</b> (Parseval).</li>
+</ul>
+
+<h2 id="s3-8"><span class="num">3.8</span> Filtriranje u frekventnom domenu</h2>
+<div class="two">
+  <div>
+    <ul>
+      <li><b>Niskopropusni (LP):</b> zadrži krug oko centra, tj. niske frekvencije. Rezultat je zamućenje.</li>
+      <li><b>Visokopropusni (HP):</b> ukloni centar. Ostaju ivice i detalji.</li>
+      <li><b>Uklanjanje pojedinih frekvencija</b> (notch): nula na tačno određenim tačkama. Tako se skida periodični šum.</li>
+      <li>U kodu sa vežbi (<code>Filtering.py</code>) „idealni“ LP i HP filter je krug radijusa 50 oko centra.</li>
+    </ul>
+  </div>
+<pre class="py">M, N = img.shape
+F = np.fft.fftshift(np.fft.fft2(img))
+y, x = np.mgrid[:M, :N]
+krug = (y - M // 2)**2 + (x - N // 2)**2 <= 50**2
+F_lp = F * krug        # LP: samo unutar kruga
+F_hp = F * ~krug       # HP: sve osim kruga
+lp = np.real(np.fft.ifft2(np.fft.ifftshift(F_lp)))
+hp = np.real(np.fft.ifft2(np.fft.ifftshift(F_hp)))</pre>
+</div>
+
+<h2 id="s3-9"><span class="num">3.9</span> Dekonvolucija</h2>
+<p>„Ako je konvolucija množenje u frekventnom domenu, zar dekonvolucija nije samo <b>deljenje</b>?“ <m>\ \hat f=\mathcal{F}^{-1}\big[\mathcal{F}[g]\ ./\ \mathcal{F}[h]\big]</m></p>
+<div class="two">
+  <ul>
+    <li><b>Radi</b> za jedinični filter.</li>
+    <li><b>Ne radi</b> za filter koji ima nule, jer se deli nulom.</li>
+    <li><b>Gaus:</b> nema tačnih nula, pa bez šuma dekonvolucija radi savršeno. Ali na visokim frekvencijama je <b>skoro 0</b>, pa u realnim uslovima važi <b>šum / (skoro 0) = ogroman šum</b>.</li>
+    <li>Beli šum jačine 0.000001 jedva se vidi, 0.0001 se jasno vidi, a 0.001 uništi sliku.</li>
+  </ul>
+  <figure>
+    <div class="figrow" style="--n:3">
+      <div><img src="img/dk_blur.jpg" alt=""><div class="cap">zamućena (Gaus)</div></div>
+      <div><img src="img/dk_0.jpg" alt=""><div class="cap">deljenje, bez šuma</div></div>
+      <div><img src="img/dk_4.jpg" alt=""><div class="cap">šum 0.0001</div></div>
+    </div>
+  </figure>
+</div>
+
+<h2 id="s3-10"><span class="num">3.10</span> Aliasing i Nikvist–Šenonova teorema</h2>
+<div class="two">
+  <div>
+    <ul>
+      <li><b>Smanjivanje slike</b> (subsampling) odbacuje svaki drugi red i kolonu. Ako slika ima previsoke frekvencije, pojave se <b>lažni uzorci (aliasing)</b>.</li>
+      <li>Primeri: točkovi se na videu okreću unazad, teksture se „raspadaju“ u daljini, prugaste košulje čudno izgledaju na TV-u.</li>
+      <li><b>Nikvist–Šenon:</b> frekvencija semplovanja mora biti <m>f_s\ge 2f_{max}</m>. Tada se originalni signal može rekonstruisati iz odbiraka.</li>
+      <li><b>Kako se sprečava:</b> semplovati gušće, ili pre semplovanja odbaciti frekvencije veće od <m>f_s/2</m> zamućenjem (low-pass). Gubi se informacija, ali je to bolje od aliasinga.</li>
+    </ul>
+  </div>
+  <div>
+    <figure class="plot"><img src="img/al_1d.svg" alt=""><figcaption>9 Hz semplovano sa 10 Hz (treba bar 18 Hz) izgleda kao 1 Hz.</figcaption></figure>
+    <p><b>Algoritam sa slajda za smanjivanje 2×:</b> (1) low-pass (Gaus), pa (2) svaki drugi piksel.</p>
+    <pre class="py">img_blur = cv2.GaussianBlur(img, (7, 7), 1)
+mala = img_blur[::2, ::2]</pre>
+  </div>
+</div>
+<figure>
+  <div class="figrow" style="--n:3; max-width: 132mm; margin: 0 auto;">
+    <div><img src="img/al_orig.png" alt=""><div class="cap">original (krugovi sve gušći ka ivici)</div></div>
+    <div><img src="img/al_bez.png" alt=""><div class="cap">1/4 bez filtriranja: lažni krugovi</div></div>
+    <div><img src="img/al_sa.png" alt=""><div class="cap">1/4 sa Gausom pre smanjivanja</div></div>
+  </div>
+</figure>
+
+<h2 id="s3-11"><span class="num">3.11</span> Hibridne slike</h2>
+<p>Hibridna slika = <b>niske frekvencije jedne</b> slike + <b>visoke frekvencije druge</b> (Dalijeva „Gala / Linkoln“). <b>Izbliza</b> vidimo visoke frekvencije (detalje), pa vidimo jednu sliku. <b>Izdaleka</b> oko ne razlikuje sitne detalje, pa ostaju samo niske frekvencije i vidimo drugu sliku.</p>
+
+<h2 id="s3-12"><span class="num">3.12</span> JPEG kompresija</h2>
+<div class="two">
+  <ol>
+    <li>Slika se konvertuje u <b>YCrCb</b>.</li>
+    <li>Kanali boje se smanje <b>2×</b>, jer ljudi slabo vide detalje u boji.</li>
+    <li>Slika se deli na <b>blokove 8×8</b> i od vrednosti se oduzme 128.</li>
+    <li>Za svaki blok:
+      <ol type="a">
+        <li><b>DCT</b> (diskretna kosinusna transformacija)</li>
+        <li><b>kvantizacija</b>: deljenje „magičnim brojem“ iz tabele, pa zaokruživanje. Visoke frekvencije se dele većim brojem, pa većina postane 0</li>
+        <li><b>kodiranje</b>: cik-cak linearizacija, pa run-length i Hafmanovo kodiranje</li>
+      </ol>
+    </li>
+  </ol>
+  <div>
+    <ul>
+      <li><b><m>B(0,0)</m> je DC komponenta</b>, tj. srednji intenzitet bloka.</li>
+      <li>Gore-levo su niske, a dole-desno visoke frekvencije.</li>
+      <li>Primer na jednom bloku: od 64 koeficijenta 52 postanu 0, a greška posle vraćanja je samo oko 3 nivoa sive.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================== 4. LAB ZADACI ============================== -->
+<h1 class="ch" id="ch4"><span class="num">4</span> Lab zadaci: rešenja i objašnjenja</h1>
+
+<h2 id="s4-0"><span class="num">4.0</span> Pre nego što kreneš</h2>
+<div class="two">
+  <ul>
+    <li>U PyCharm projektu drži foldere <code>Zadatak 1</code> … <code>Zadatak 4</code> pored <code>.py</code> fajla. Putanje u kodu su relativne, npr. <code>"Zadatak 1/slika 1.png"</code>.</li>
+    <li>Ako <code>cv2.imread</code> vrati <b>None</b>, putanja je pogrešna. OpenCV tada <b>ne baca grešku</b>, nego pukne tek sledeća linija.</li>
+    <li>Ako OpenCV nije instaliran: <code>pip install opencv-contrib-python==4.5.5.62</code>. Sav kod ovde je pokrenut i proveren na toj verziji.</li>
+  </ul>
+  <ul>
+    <li>Prikaz u boji: <code>plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))</code>. Prikaz sive: <code>plt.imshow(img, cmap="gray", vmin=0, vmax=255)</code>.</li>
+    <li>Pre FFT-a: <code>img.astype(np.float64)</code>. Posle: <code>np.clip(x, 0, 255).astype(np.uint8)</code>.</li>
+    <li>Spektar i masku uvek računaj na <b>sivoj</b> slici (2D niz). Za sliku u boji radi svaki kanal posebno.</li>
+  </ul>
+</div>
+
+<!-- ---------------- Zadatak 1 ---------------- -->
+<h2 id="s4-1"><span class="num">4.1</span> Zadatak 1: koji filter za koji šum</h2>
+<p class="task"><b>Traži se:</b> program koji učita tri slike sa različitim šumom i svaku filtrira odgovarajućim filterom (ne istim). Bar jedan filter sa računskih vežbi radi. Filter koji nije rađen na vežbama, a radi, donosi <b>1 bonus poen</b>.</p>
+<table>
+  <tr><th style="width:11%">Slika</th><th style="width:31%">Šta vidiš kad uvećaš</th><th style="width:20%">Šum</th><th>Filter</th></tr>
+  <tr><td>slika 1</td><td>sitno zrnce po celoj slici</td><td><b>Gausov</b></td><td><code>cv2.GaussianBlur(img, (9, 9), 2)</code>, a za bonus NL-means</td></tr>
+  <tr><td>slika 2</td><td>retke crne i bele tačkice (2–3 px)</td><td><b>so i biber</b></td><td><code>cv2.medianBlur(img, 5)</code></td></tr>
+  <tr><td>slika 3</td><td>gusto crne i bele tačke + mrlje do ~20 px</td><td><b>jak impulsni</b></td><td>medijan sa prozorom koji raste: 5 → 9 → 15. Bolje je adaptivno (ispod)</td></tr>
+</table>
+<figure>
+  <div class="figrow" style="--n:3; max-width: 116mm; margin: 0 auto;">
+    <div><img src="img/z1_s1.jpg" alt=""><div class="cap">slika 1: Gausov šum (isečak)</div></div>
+    <div><img src="img/z1_s1_gaus.jpg" alt=""><div class="cap">Gaus 9×9, σ = 2</div></div>
+    <div><img src="img/z1_s1_nlm.jpg" alt=""><div class="cap">BONUS: Non-Local Means</div></div>
+    <div><img src="img/z1_s2.jpg" alt=""><div class="cap">slika 2: so i biber</div></div>
+    <div><img src="img/z1_s2_med.jpg" alt=""><div class="cap">medijan 5×5</div></div>
+    <div><img src="img/z1_s2_box.jpg" alt=""><div class="cap">box 5×5 (loše: tačke se razmažu)</div></div>
+    <div><img src="img/z1_s3.jpg" alt=""><div class="cap">slika 3: jak impulsni šum</div></div>
+    <div><img src="img/z1_s3_med.jpg" alt=""><div class="cap">medijan 5 → 9 → 15</div></div>
+    <div><img src="img/z1_s3_adapt.jpg" alt=""><div class="cap">adaptivno: maska + inpaint</div></div>
+  </div>
+  <figcaption class="center">Isečci rezultata koda ispod (uvećano, da se šum vidi).</figcaption>
+</figure>
+{{code:zadatak1.py}}
+<h3>Slika 3, bolje rešenje: menjaj samo piksele koji su šum</h3>
+<p>Veliki medijan ostavi najveće mrlje, a sliku učini „akvarelnom“. Adaptivni pristup prvo napravi <b>masku</b> piksela koji jako odstupaju od jako zamućene reference (to je šum), pa <b>samo njih</b> popuni iz okoline (<code>cv2.inpaint</code>). Ostali pikseli ostaju netaknuti. I ovo je filter koji nije rađen na vežbama.</p>
+{{code:zadatak1_adaptivno.py}}
+<div class="box odbrana cols">
+  <div class="t">Moguća pitanja na odbrani</div>
+  <dl>
+    <dt>Kako si znao koji je šum?</dt><dd>Uvećam sliku. Sitno zrnce svuda je Gausov šum. Retki potpuno crni i beli pikseli su so i biber.</dd>
+    <dt>Zašto ne box za sliku 2?</dt><dd>Prosek razmaže ekstremnu vrednost na celu okolinu, pa tačka postane siva mrlja. Medijan ekstrem odbaci, jer on posle sortiranja završi na kraju niza.</dd>
+    <dt>Šta rade σ i veličina kernela?</dt><dd>Veće σ znači jače zamućenje: manje šuma, ali mutnije ivice. Kernel treba da bude oko 6σ (polu-širina 3σ).</dd>
+    <dt>Zašto medijan 5 → 9 → 15, a ne odmah 15?</dt><dd>Mali medijan prvo skine sitne tačke, pa veći radi na slici sa manje šumnih piksela u prozoru i skine i veće mrlje. Samo 15 ostavlja više tačaka.</dd>
+    <dt>Zašto neparan prozor?</dt><dd>Da bi postojao centralni piksel. <code>medianBlur</code> traži neparan <code>ksize</code>, a za prozor veći od 5 i <code>uint8</code> sliku.</dd>
+    <dt>Kako radi NL-means (bonus)?</dt><dd>Za svaki piksel traži delove slike sa <b>sličnom okolinom</b> (ne samo bliske piksele) i usrednjava ih. Zato skida šum, a čuva ivice. Parametri: <code>h = 10</code> (jačina), prozor šablona 7, prozor pretrage 21.</dd>
+  </dl>
+</div>
+
+<!-- ---------------- Zadatak 2 ---------------- -->
+<h2 class="newpage" id="s4-2"><span class="num">4.2</span> Zadatak 2: Gausov filter u frekventnom domenu</h2>
+<p class="task"><b>Traži se:</b> filtrirati sliku Gausovim filtrom, ali ne konvolucijom, nego u frekventnom domenu: sliku i Gausov kernel transformisati, filtrirati <b>teoremom o konvoluciji</b>, vratiti sliku u prostorni domen i prikazati je.</p>
+<div class="steps">
+  <div><span class="sn">1</span> napravi Gausov kernel <m>h</m> (31×31, σ = 5)</div>
+  <div><span class="sn">2</span> <m>F</m> = FFT slike, <m>H</m> = FFT kernela, <b>iste veličine</b></div>
+  <div><span class="sn">3</span> <m>G = F\cdot H</m>, element po element</div>
+  <div><span class="sn">4</span> <m>g</m> = IFFT(<m>G</m>), realni deo</div>
+  <div><span class="sn">5</span> iseci originalnu veličinu i prikaži</div>
+</div>
+{{code:zadatak2.py}}
+<figure>
+  <div class="figrow" style="--n:6">
+    <div><img src="img/z2_orig.jpg" alt=""><div class="cap">original (isečak)</div></div>
+    <div><img src="img/z2_rez.jpg" alt=""><div class="cap">posle F·H → IFFT</div></div>
+    <div><img src="img/z2_kernel.png" alt=""><div class="cap">kernel 31×31, σ = 5</div></div>
+    <div><img src="img/z2_F.jpg" alt=""><div class="cap">log|F|, slika</div></div>
+    <div><img src="img/z2_H.jpg" alt=""><div class="cap">|H|, opet Gaus</div></div>
+    <div><img src="img/z2_FH.jpg" alt=""><div class="cap">log|F·H|: visoke ugašene</div></div>
+  </div>
+</figure>
+<div class="box odbrana cols">
+  <div class="t">Moguća pitanja na odbrani</div>
+  <dl>
+    <dt>Zašto F i H moraju biti iste veličine?</dt><dd>Množi se element po element: svaka frekvencija slike sa istom frekvencijom kernela. Zato se kernel dopuni nulama (<code>s=(P, Q)</code>).</dd>
+    <dt>Zašto dopuna do M+k−1?</dt><dd>Proizvod DFT-ova daje <b>kružnu</b> konvoluciju: slika se „obmota“, pa desna ivica utiče na levu. Sa dopunom nulama dobija se obična (linearna) konvolucija, ista kao <code>filter2D</code> sa nulama na ivicama.</dd>
+    <dt>Zašto np.real?</dt><dd>Slika i kernel su realni, pa je i rezultat realan. Imaginarni deo je samo greška zaokruživanja (~1e−12).</dd>
+    <dt>Zašto isecanje od k//2?</dt><dd>Kernel u FFT-u počinje u (0,0), a centar mu je na (k//2, k//2). Zato je rezultat pomeren za pola kernela.</dd>
+    <dt>Kako znaš da je tačno?</dt><dd>Uporedio sam sa <code>cv2.filter2D</code> (konvolucija u prostoru, <code>BORDER_CONSTANT</code>): najveća razlika je 4·10⁻¹³. To je dokaz da teorema radi.</dd>
+    <dt>Šta je H i šta ako povećaš σ?</dt><dd>H je spektar Gausa, a to je opet Gaus: propušta niske, a gasi visoke frekvencije (low-pass). Veće σ daje uži H, pa je zamućenje jače.</dd>
+  </dl>
+</div>
+
+<!-- ---------------- Zadatak 3 ---------------- -->
+<h2 id="s4-3"><span class="num">4.3</span> Zadatak 3: zamena amplitude i faze</h2>
+<p class="task"><b>Traži se:</b> sliku prebaciti u frekventni domen, zameniti joj amplitudu i fazu, vratiti je u prostorni domen i prikazati.</p>
+<p>Svaki kompleksan broj se piše polarno: <m>F=A\,e^{j\varphi}</m>. Zamena znači <m>F' = \varphi\,e^{jA}</m>: faza postaje amplituda, a amplituda postaje faza.</p>
+{{code:zadatak3.py}}
+<figure>
+  <div class="figrow" style="--n:4">
+    <div><img src="img/z3_orig.jpg" alt=""><div class="cap">original (sivo)</div></div>
+    <div><img src="img/z3_rez.jpg" alt=""><div class="cap">REZULTAT: zamenjene amplituda i faza</div></div>
+    <div><img src="img/z3_samo_faza.jpg" alt=""><div class="cap">dodatno: samo faza (A = 1)</div></div>
+    <div><img src="img/z3_samo_amp.jpg" alt=""><div class="cap">dodatno: samo amplituda (φ = 0)</div></div>
+  </div>
+</figure>
+<p><b>Rezultat liči na šum, i to je ispravno.</b> Struktura slike (ivice, oblici) je u <b>fazi</b>. Kad faza postane amplituda, a amplituda (ogromni brojevi) postane faza, struktura nestaje. Za objašnjenje na odbrani pomažu još dve rekonstrukcije (desno na slici): samo iz faze se vidi Jupiter, a samo iz amplitude ne vidi se ništa.</p>
+{{code:zadatak3_dodatno.py}}
+<div class="box odbrana cols">
+  <div class="t">Moguća pitanja na odbrani</div>
+  <dl>
+    <dt>Šta zaključuješ?</dt><dd>Faza nosi strukturu. Samo iz faze (A = 1) vide se obrisi i ivice Jupitera, a samo iz amplitude (φ = 0) ne vidi se ništa prepoznatljivo. To je isti efekat kao „Gebra“ sa predavanja.</dd>
+    <dt>Zašto np.abs, a ne np.real?</dt><dd>Posle zamene spektar više nije simetričan (<m>F(-u,-v)\neq \overline{F(u,v)}</m>), pa je rezultat IFFT-a kompleksan. Prikazuje se moduo.</dd>
+    <dt>Zašto normalize i equalizeHist?</dt><dd>Vrednosti nisu u opsegu 0–255, a nekoliko piksela je mnogo svetlije od ostalih. Normalizacija vraća opseg 0–255, a ekvalizacija služi samo da se nešto vidi.</dd>
+    <dt>Kako proveriti da su A i φ dobro izvučeni?</dt><dd><code>ifft2(A * exp(1j*faza))</code> mora da vrati original. Kod mene je greška reda 10⁻¹³.</dd>
+  </dl>
+</div>
+
+<!-- ---------------- Zadatak 4 ---------------- -->
+<h2 id="s4-4"><span class="num">4.4</span> Zadatak 4: uklanjanje periodičnog šuma</h2>
+<p class="task"><b>Traži se:</b> u frekventnom domenu pronaći svetle tačke koje prave šum, postaviti ih na 0 i vratiti sliku. <b>Rešenje koje radi za svih 5 slika donosi više poena.</b></p>
+<div class="two">
+  <div>
+    <p><b>Ideja:</b> periodični šum su sinusne pruge preko slike. Jedna sinusoida je u spektru <b>par svetlih tačaka</b> <m>(u,v)</m> i <m>(-u,-v)</m>. Kad ih postaviš na 0, pruge nestanu, a slika ostane.</p>
+    <p><b>Automatski algoritam</b> (bez ručnog upisivanja koordinata):</p>
+    <ol class="tight">
+      <li><code>F = fftshift(fft2(img))</code>, pa <m>S=\log(1+|F|)</m></li>
+      <li><m>D = S - \text{blur}_{15\times15}(S)</m>: koliko je tačka jača od svoje okoline</li>
+      <li>vrh je tačka gde je <m>D&gt;2.2</m> i koja je dalje od 6 px od centra</li>
+      <li>vrhove malo proširi (dilatacija 5×5) i tamo stavi <m>F=0</m></li>
+      <li><code>ifftshift</code>, <code>ifft2</code>, <code>real</code>, <code>clip</code></li>
+    </ol>
+  </div>
+  <div>
+    <table class="narrow">
+      <tr><th>slika</th><th>pronađeni vrhovi (red, kolona) od centra</th></tr>
+      <tr><td>slika_0</td><td>(±100, ±20): 2 para</td></tr>
+      <tr><td>slika_1</td><td>±(10, 10) i ±(10, −50)</td></tr>
+      <tr><td>slika_2</td><td>±(25, 5) i ±(10, −5)</td></tr>
+      <tr><td>slika_3</td><td>±(25, 25) i ±(100, −100)</td></tr>
+      <tr><td>slika_4</td><td>(±50, ±50): 2 para</td></tr>
+    </table>
+    <p class="note">Svaka slika ima tačno 2 sinusoide, tj. 4 tačke, i svaka je na drugom mestu. Zato fiksne koordinate ne rade za svih 5 slika.</p>
+  </div>
+</div>
+<figure>
+  <div class="figgrid5" style="max-width: 146mm; margin: 0 auto;">
+    <div class="rowlab">ulaz</div>
+    <img src="img/z4_ulaz_0.jpg" alt=""><img src="img/z4_ulaz_1.jpg" alt=""><img src="img/z4_ulaz_2.jpg" alt=""><img src="img/z4_ulaz_3.jpg" alt=""><img src="img/z4_ulaz_4.jpg" alt="">
+    <div class="rowlab">log|F| + vrhovi</div>
+    <img src="img/z4_sp_0.jpg" alt=""><img src="img/z4_sp_1.jpg" alt=""><img src="img/z4_sp_2.jpg" alt=""><img src="img/z4_sp_3.jpg" alt=""><img src="img/z4_sp_4.jpg" alt="">
+    <div class="rowlab">rezultat</div>
+    <img src="img/z4_rez_0.jpg" alt=""><img src="img/z4_rez_1.jpg" alt=""><img src="img/z4_rez_2.jpg" alt=""><img src="img/z4_rez_3.jpg" alt=""><img src="img/z4_rez_4.jpg" alt="">
+  </div>
+  <figcaption class="center">Isti kod i isti parametri za svih 5 slika. Crveni krugovi su pronađeni vrhovi. Posle filtriranja u spektru nijedna tačka ne prelazi prag.</figcaption>
+</figure>
+{{code:zadatak4.py}}
+<div class="two">
+  <div>
+    <h3>Zašto prag 2.2</h3>
+    <p><m>D</m> je u log-domenu, pa <m>D&gt;2.2</m> znači da je tačka bar <m>e^{2.2}\approx 9</m> puta jača od okoline. Na ovih 5 slika šumni vrhovi imaju <m>D</m> od 2.8 do 6.3 (16× do 540×), a najjača „prava“ tačka slike van centra ima oko 1.6 (5×). Prag je između, sa sigurnom marginom.</p>
+    <h3>Ručni način (iz teksta zadatka)</h3>
+    <p>Pogledaš spektar, očitaš vrhove i obrišeš ih zajedno sa simetričnom tačkom. Radi samo za sliku čije si koordinate upisao (ovde slika_0), jer svaka slika ima šum na drugom mestu. Dobar je kao rezervni plan.</p>
+    {{code:zadatak4_rucno.py}}
+  </div>
+  <div class="box odbrana">
+    <div class="t">Moguća pitanja na odbrani</div>
+    <dl>
+      <dt>Zašto tačke dolaze u parovima?</dt><dd>Slika je realna, pa je spektar simetričan: <m>|F(u,v)|=|F(-u,-v)|</m>. Ako obrišeš samo jednu tačku iz para, ostaje pola šuma.</dd>
+      <dt>Zašto ne diraš centar?</dt><dd>Centar su niske frekvencije, tj. sama slika (DC je srednja osvetljenost). Ako ga obrišeš, uništiš sliku.</dd>
+      <dt>Zašto D, a ne samo S &gt; prag?</dt><dd>Spektar prirodno opada od centra ka ivicama. Fiksni prag bi uhvatio ceo centar, a D hvata samo usamljene vrhove, bilo gde da su.</dd>
+      <dt>Zašto dilatacija?</dt><dd>Energija sinusoide se malo razlije i na susedne frekvencije, pa se brišu i one.</dd>
+      <dt>Zašto ifftshift pre ifft2?</dt><dd>Vraća DC iz centra nazad u ugao (0,0), gde ga <code>ifft2</code> očekuje.</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- ============================== 5. PODSETNIK ============================== -->
+<h1 class="ch" id="ch5"><span class="num">5</span> Podsetnik: Python, NumPy i OpenCV</h1>
+
+<h2 id="s5-1"><span class="num">5.1</span> Funkcije koje ti trebaju</h2>
+<table class="api">
+  <tr><th style="width:43%">Poziv</th><th>Šta radi / napomena</th></tr>
+  <tr><td><code>cv2.imread(p)</code>, <code>cv2.imread(p, cv2.IMREAD_GRAYSCALE)</code></td><td>učita sliku kao <code>uint8</code>: u boji je to <b>BGR</b> (M×N×3), a siva je M×N. Ako putanja ne valja, vraća <b>None</b></td></tr>
+  <tr><td><code>cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</code> / <code>COLOR_BGR2RGB</code></td><td>u sivu / za prikaz u matplotlib-u</td></tr>
+  <tr><td><code>cv2.GaussianBlur(img, (k, k), sigma)</code></td><td>Gausov filter. <code>k</code> mora biti neparan. Sa <code>(0, 0)</code> veličinu računa iz σ</td></tr>
+  <tr><td><code>cv2.blur(img, (k, k))</code></td><td>box (mean) filter</td></tr>
+  <tr><td><code>cv2.medianBlur(img, k)</code></td><td>medijan. <code>k</code> neparan; za <code>k</code> &gt; 5 slika mora biti <code>uint8</code></td></tr>
+  <tr><td><code>cv2.filter2D(img, -1, kernel)</code></td><td>proizvoljan kernel, radi <b>korelaciju</b>. <code>-1</code> znači isti tip kao ulaz</td></tr>
+  <tr><td><code>cv2.getGaussianKernel(k, sigma)</code></td><td>1D Gaus, vektor <b>k×1</b>. 2D je <code>g @ g.T</code></td></tr>
+  <tr><td><code>cv2.fastNlMeansDenoisingColored(img, None, 10, 10, 7, 21)</code></td><td>Non-Local Means (bonus). Za sivu sliku: <code>cv2.fastNlMeansDenoising</code></td></tr>
+  <tr><td><code>cv2.bilateralFilter(img, 9, 75, 75)</code></td><td>alternativa za bonus: zamućuje, a čuva ivice</td></tr>
+  <tr><td><code>cv2.normalize(x, None, 0, 255, cv2.NORM_MINMAX)</code></td><td>razvuče vrednosti na 0–255 (posle toga <code>.astype(np.uint8)</code>)</td></tr>
+  <tr><td><code>np.fft.fft2(a)</code>, <code>np.fft.fft2(a, s=(P, Q))</code></td><td>2D FFT. Sa <code>s</code> se pre transformacije dopuni nulama do P×Q</td></tr>
+  <tr><td><code>np.fft.ifft2(F)</code></td><td>inverzna FFT. Rezultat je kompleksan, pa sledi <code>np.real</code> ili <code>np.abs</code></td></tr>
+  <tr><td><code>np.fft.fftshift(F)</code> / <code>np.fft.ifftshift(F)</code></td><td>DC u centar / nazad u ugao (pre <code>ifft2</code>)</td></tr>
+  <tr><td><code>np.abs(F)</code>, <code>np.angle(F)</code>, <code>np.exp(1j * x)</code></td><td>amplituda, faza (u opsegu −π..π), kompleksni broj sa modulom 1</td></tr>
+  <tr><td><code>np.log1p(x)</code></td><td><m>\log(1+x)</m>, za prikaz spektra (nema <code>log(0)</code>)</td></tr>
+  <tr><td><code>np.clip(x, 0, 255).astype(np.uint8)</code></td><td>bezbedno vraćanje u sliku</td></tr>
+  <tr><td><code>np.mgrid[:M, :N]</code></td><td>matrice koordinata <code>y, x</code>, za kružne maske</td></tr>
+  <tr><td><code>plt.subplot(r, c, i)</code>, <code>plt.imshow</code>, <code>plt.title</code>, <code>plt.show()</code></td><td>prikaz više slika u jednom prozoru</td></tr>
+</table>
+
+<h2 id="s5-2"><span class="num">5.2</span> Zamke</h2>
+<div class="two">
+  <ul class="traps">
+    <li><b>BGR, ne RGB.</b> <code>img[:, :, 0]</code> je <b>plava</b>, 1 zelena, 2 crvena. Bez <code>cvtColor</code> matplotlib prikaže pogrešne boje.</li>
+    <li><b><code>uint8</code> se prelije:</b> <code>np.uint8(200) + np.uint8(100)</code> = 44, a <code>cv2.add</code> daje 255. Za račun pređi na <code>float64</code>.</li>
+    <li><b>Indeksiranje je [red, kolona] = [y, x]</b>, a <code>ksize</code> i tačke u OpenCV-u su (x, y). <code>img[200:-120, 220:-150]</code> prvo seče redove.</li>
+    <li><b><code>plt.imshow</code> sam razvlači kontrast</b> sive slike. Za poštena poređenja zadaj <code>vmin=0, vmax=255</code>.</li>
+  </ul>
+  <ul class="traps">
+    <li><b><code>getGaussianKernel</code> vraća vektor.</b> <code>filter2D</code> sa njim zamuti samo vertikalno. To je greška u kodu sa vežbi.</li>
+    <li><b><code>ifftshift</code> pre <code>ifft2</code></b> ako si radio <code>fftshift</code>. Bez toga, i bez <code>abs</code>, dobiješ znakove kao na šahovskoj tabli, <m>(-1)^{x+y}</m>.</li>
+    <li><b><code>real</code> ili <code>abs</code>?</b> Ako je spektar ostao simetričan (Z2, Z4), koristi se <code>np.real</code>. Ako nije (Z3), koristi se <code>np.abs</code>.</li>
+    <li><b><code>a * b</code> množi element po element</b>, a <code>a @ b</code> matrično. <code>a.sum(axis=0)</code> sabira po kolonama.</li>
+  </ul>
+</div>
+
+<h2 id="s5-3"><span class="num">5.3</span> Sa Python slajdova i iz koda sa vežbi</h2>
+<ul>
+  <li>Na slajdovima piše <code>import cv2 as cv</code>. To je isti modul, samo sa kraćim imenom (<code>cv.imread</code> = <code>cv2.imread</code>).</li>
+  <li>Slajd „OpenCV Hello World 2“: <code>img_r[:, :, 0:2] *= 0</code> briše plavu i zelenu, pa ostaje <b>crvena</b>. <code>img[200:-120, 220:-150]</code> iseca lice.</li>
+  <li>Slajd „OpenCV Hello World“ za kameru koristi <code>COLOR_RGB2GRAY</code>, a tačno je <code>COLOR_BGR2GRAY</code>, jer kamera vraća BGR.</li>
+  <li><code>Filtering.py</code> (kod sa vežbi) ima nekoliko zamki:
+    <ul>
+      <li><code>getGaussianKernel(21, 7)</code> je vektor, pa je zamućenje samo vertikalno.</li>
+      <li>Komentar kaže da je u kernelu 1, a kod upisuje <b>2</b>. Zato je slika pomerena ulevo i duplo svetlija.</li>
+      <li>Komentar kaže da <code>ifftshift</code> nije potreban. To prolazi samo zbog <code>abs</code> i parne veličine slike.</li>
+      <li>„Idealni“ filter stavlja <b>log</b>-amplitudu na 0, a to znači amplitudu <m>e^0=1</m>, ne 0. Ispravno je <code>F[maska] = 0</code>.</li>
+    </ul>
+  </li>
+</ul>
+
+<!-- ============================== 6. SAMOPROVERA ============================== -->
+<h1 class="ch" id="ch6"><span class="num">6</span> Samoprovera</h1>
+<p>Odgovaraj na papiru, bez gledanja. Odgovori su na sledećoj strani.</p>
+<div class="cols2 quiz">
+<ol>
+  <li>Šta je sistem? Šta je „????“ u podeli signala?</li>
+  <li>Da li je <m>y[n]=3x[n-2]+1</m> linearan? TI? Kauzalan? Bez memorije?</li>
+  <li>Da li je <m>y[n]=x[2n]</m> TI? Kauzalan?</li>
+  <li>Šta je impulsni odziv i zašto je bitan za LTI sisteme?</li>
+  <li>Kakva je veza između kernela i impulsnog odziva?</li>
+  <li>Izračunaj <m>[1,2,3]*[1,1,1]</m>.</li>
+  <li>Slika je 7×7, a kernel 3×3. Kolika je veličina izlaza za „valid“, a kolika za „full“?</li>
+  <li>Prozor <m>[0,0,0;\ 0,255,0;\ 0,0,0]</m>: koliko daju box, Gaus <m>\tfrac1{16}</m> i medijan 3×3?</li>
+  <li>Koliko daju box i medijan 3×3 na prozoru <m>[90,0,90;\ 90,90,90;\ 0,0,0]</m>?</li>
+  <li>Šta radi kernel <m>[0,0,0;\,0,0,1;\,0,0,0]</m> u <code>filter2D</code>? A <m>[0,0,0;\,1,0,0;\,0,0,0]</m>?</li>
+  <li>Koje svojstvo ima konvolucija, a korelacija nema?</li>
+  <li>Koliko je ubrzanje separabilnog filtra 7×7?</li>
+  <li>Gaus σ = 3 primenjen dva puta zaredom isto je što i jedan Gaus sa σ = ?</li>
+  <li>Kolika treba da bude veličina Gausovog kernela za σ = 2?</li>
+  <li>Koji filter je za Gausov šum, a koji za so i biber? Zašto?</li>
+  <li>Da li je medijan LTI? Ima li kernel? Može li da se primeni preko Furijea?</li>
+  <li>Izračunaj DFT od <m>[4,2;\ 2,0]</m>.</li>
+  <li>Šta je <m>F(0,0)</m>?</li>
+  <li>Zašto se spektar prikazuje sa <code>log</code> i <code>fftshift</code>?</li>
+  <li>Iskaži teoremu o konvoluciji u oba smera.</li>
+  <li>Šta nosi strukturu slike, amplituda ili faza? Faza zebre + amplituda geparda izgleda kao šta?</li>
+  <li>Kako u spektru izgledaju vertikalne pruge? A horizont? A periodični šum?</li>
+  <li>Signal ima <m>f_{max}=50</m> Hz. Kolika je najmanja frekvencija semplovanja?</li>
+  <li>Kako se pravilno smanjuje slika 2×?</li>
+  <li>Zašto dekonvolucija Gausom ne radi u praksi?</li>
+  <li>Zašto hibridnu sliku vidimo drugačije izbliza i izdaleka?</li>
+  <li>Koji su koraci JPEG kompresije? Šta je <m>B(0,0)</m>?</li>
+  <li>Koja su 4 načina za ivične piksele?</li>
+  <li><i>Lab:</i> zašto se u Zadatku 2 dopunjava nulama do <m>M+k-1</m>?</li>
+  <li><i>Lab:</i> zašto rezultat Zadatka 3 liči na šum?</li>
+  <li><i>Lab:</i> zašto se u Zadatku 4 brišu tačke u parovima i zašto se ne dira centar?</li>
+  <li><i>Lab:</i> šta vraća <code>cv2.getGaussianKernel(21, 7)</code>?</li>
+</ol>
+</div>
+
+<h2 class="answers-title" id="odgovori">Odgovori na samoproveru</h2>
+<div class="cols2 answers">
+<ol>
+  <li>Sistem je funkcija koja preslikava signal u signal. „????“ = kvantovan signal (kontinualno vreme, diskretna amplituda).</li>
+  <li>Nije linearan (<m>S(0)=1</m>). Jeste TI. Jeste kauzalan (koristi samo prošlost). Ima memoriju (<m>n-2</m>).</li>
+  <li>Nije TI (skaliranje vremena). Nije kauzalan, jer je <m>y[1]=x[2]</m> budućnost.</li>
+  <li><m>h=S\delta</m>, izlaz za Dirakov impuls. Za LTI važi <m>y=x*h</m>, pa <m>h</m> potpuno opisuje sistem.</li>
+  <li>Kernel filtra <b>jeste</b> njegov impulsni odziv.</li>
+  <li><m>[1,3,6,5,3]</m> (dužina <m>3+3-1=5</m>).</li>
+  <li>Valid: 5×5. Full: 9×9.</li>
+  <li>Box <m>255/9\approx28.3</m>, Gaus <m>4\cdot255/16\approx63.8</m>, medijan <b>0</b>: impuls je nestao.</li>
+  <li>Box <m>450/9=50</m>, medijan <b>90</b>.</li>
+  <li>Prvi pomera sliku za 1 px <b>ulevo</b> (<m>h[m,n]=I[m,n+1]</m>), a drugi za 1 px <b>udesno</b>.</li>
+  <li>Asocijativnost.</li>
+  <li><m>49/14=3.5\times</m>.</li>
+  <li><m>3\sqrt2\approx4.24</m>.</li>
+  <li>Polu-širina ≈ 3σ = 6, pa je kernel <b>13×13</b>.</li>
+  <li>Gausov šum → Gaus (ili box). So i biber → medijan, jer ekstremi ne utiču na medijan.</li>
+  <li>Nije LTI, jer nije linearan. Nema kernel, pa ne može preko Furijea.</li>
+  <li><m>F(0,0)=8</m>, <m>F(0,1)=4-2+2-0=4</m>, <m>F(1,0)=4+2-2-0=4</m>, <m>F(1,1)=0</m>, pa je <m>F=[8,4;\ 4,0]</m>.</li>
+  <li>Zbir svih piksela (DC komponenta).</li>
+  <li><code>log</code> zato što je opseg ogroman (inače bi se video samo DC). <code>fftshift</code> da bi DC bio u centru.</li>
+  <li><m>\mathcal{F}(f*g)=\mathcal{F}(f)\cdot\mathcal{F}(g)</m> i <m>\mathcal{F}(f\cdot g)=\mathcal{F}(f)*\mathcal{F}(g)</m>.</li>
+  <li>Faza. Kombinacija izgleda kao <b>zebra</b>.</li>
+  <li>Vertikalne pruge daju tačke levo-desno od centra. Horizont daje vertikalnu liniju. Periodični šum daje parove svetlih tačaka simetrične oko centra.</li>
+  <li>100 Hz (<m>f_s\ge2f_{max}</m>).</li>
+  <li>Prvo Gausovo zamućenje (low-pass), pa svaki drugi piksel: <code>blur[::2, ::2]</code>.</li>
+  <li>FT Gausa je na visokim frekvencijama skoro 0, pa deljenje ogromno pojača i najmanji šum.</li>
+  <li>Izbliza vidimo visoke frekvencije (detalje), a izdaleka samo niske.</li>
+  <li>YCrCb → boja 2× manja → blokovi 8×8 minus 128 → DCT → kvantizacija → cik-cak + RLE + Hafman. <m>B(0,0)</m> je DC, tj. srednji intenzitet bloka.</li>
+  <li>Nule (crno), uvijanje u krug, kopiranje ivice, reflektovanje.</li>
+  <li>Proizvod DFT-ova daje kružnu konvoluciju (obmotavanje ivica), a dopuna nulama daje običnu.</li>
+  <li>Struktura je u fazi, a posle zamene faza postaje amplituda, pa se struktura gubi.</li>
+  <li>Realna slika ima simetričan spektar, pa jedna sinusoida daje 2 tačke. Centar je sama slika (niske frekvencije i DC).</li>
+  <li>1D vektor 21×1, ne 2D kernel. 2D se dobija sa <code>g @ g.T</code>.</li>
+</ol>
+</div>
+<p class="endnote">Srećno na labu!</p>
