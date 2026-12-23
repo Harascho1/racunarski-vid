@@ -20,3 +20,13 @@ ili skriptu, odgovori u punoj dužini.
 > **Odgovor:** Kernel je mala matrica težina (npr. 3×3) koja klizi po slici i za svaki piksel računa
 > novu vrednost kao ponderisanu sumu njegovih suseda. Hoćeš li detaljnije objašnjenje sa primerom
 > i kodom (beleška je u `knowledge/kernel.md`)?
+
+## Git i PR
+
+- Naslov PR-a je `tip(oblast): kratak opis`, malim slovima, npr. `feat(lab5): dodaj rešenja`.
+- Tip je `fix` (ispravka baga), `docs` (samo dokumentacija) ili `feat` (nova funkcionalnost ili lab vežba).
+- Oblast je obavezna: jedna reč ili kebab-case, bez dijakritika (npr. `lab5`, `projekat`, `workflow`).
+- Grana je `tip/ime-grane`, sa istim tipom kao u naslovu, npr. `feat/lab5`.
+- Merge je uvek squash. Poruka komita na `master`-u je naslov PR-a sa brojem:
+  `feat(lab5): dodaj rešenja (#12)`. Broj dodaje GitHub, ne piše se ručno.
+- Naslov i granu proverava `.github/workflows/tip-pr.yml`.
