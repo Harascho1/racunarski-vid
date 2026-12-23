@@ -117,7 +117,7 @@ prostoru je u spektru Gaus sa
 
 (Provereno: N = 256, σ = 5 → 8,15 i merenjem i formulom.) Veća σ u prostoru je uža u frekvenciji, pa propušta
 manje visokih frekvencija. Zato je Gaus niskopropusni filter, a jače zamućenje = niži prag propuštanja.
-To je komentar u `lab1/Zadatak 2/zadatak2.py:31`.
+To je komentar u `labs/lab1/Zadatak 2/zadatak2.py:31`.
 
 ## σ u OpenCV-u
 
@@ -141,9 +141,9 @@ g = cv2.getGaussianKernel(k, sigma)        # 1D kernel k×1; 2D je g @ g.T
 | Gde | Poziv | polu-širina | ivica/centar | Ocena |
 |---|---|---|---|---|
 | CV02b, str. 5 | `GaussianBlur(img, (7, 7), 1)` | 3 = 3σ | 0,011 | tačno po pravilu |
-| `lab1/Zadatak 2/zadatak2.py:30–31` | `K_VELICINA = 31`, `SIGMA = 5.0` | 15 = 3σ | 0,011 | tačno po pravilu |
-| `lab1/Zadatak 1/zadatak1.py:34` | `GaussianBlur(slika1, (9, 9), 2.0)` | 4 = 2σ | 0,135 | radi, ali kernel je odsečen; po pravilu 13×13 ili `(0, 0)` |
-| `docs/Filtering.py:67` | `getGaussianKernel(ksize=21, sigma=7)` | 10 ≈ 1,4σ | 0,360 | premali kernel za σ = 7 (trebalo bi 43). Uz to je vektor 21×1, pa zamuti **samo vertikalno** (vidi `PLAN_UCENJA.md`, Blok 4C) |
+| `labs/lab1/Zadatak 2/zadatak2.py:30–31` | `K_VELICINA = 31`, `SIGMA = 5.0` | 15 = 3σ | 0,011 | tačno po pravilu |
+| `labs/lab1/Zadatak 1/zadatak1.py:34` | `GaussianBlur(slika1, (9, 9), 2.0)` | 4 = 2σ | 0,135 | radi, ali kernel je odsečen; po pravilu 13×13 ili `(0, 0)` |
+| `examples/Filtering.py:67` | `getGaussianKernel(ksize=21, sigma=7)` | 10 ≈ 1,4σ | 0,360 | premali kernel za σ = 7 (trebalo bi 43). Uz to je vektor 21×1, pa zamuti **samo vertikalno** (vidi `lab1_plan_ucenja.md`, Blok 4C) |
 
 ## σ šuma
 
@@ -180,7 +180,7 @@ Veća σ kernela jače guši šum, ali jače muti i ivice. To je kompromis u Lab
 
 ## Kod za probu
 
-Pokreće se iz `~/vid` (provereno na OpenCV 4.5.5 i 5.0):
+Pokreće se iz korena repoa (provereno na OpenCV 4.5.5 i 5.0):
 
 ```python
 import cv2
@@ -194,7 +194,7 @@ print(mu, sigma, x.std())                          # 100.0 1.414 1.414
 for s in (0.5, 1, 2):
     print(s, cv2.getGaussianKernel(9, s).ravel().round(3))
 
-img = cv2.imread("lab1/Zadatak 2/primer.png", cv2.IMREAD_GRAYSCALE)
+img = cv2.imread("labs/lab1/Zadatak 2/primer.png", cv2.IMREAD_GRAYSCALE)
 f = img.astype(np.float32)
 dva = cv2.GaussianBlur(cv2.GaussianBlur(f, (0, 0), 2), (0, 0), 2)
 jed = cv2.GaussianBlur(f, (0, 0), 2 * np.sqrt(2))
@@ -212,15 +212,15 @@ Slajdovi `CV02a` i `CV02b` imaju 4 slajda po strani. „Str.“ je broj strane u
 
 | Šta | Gde |
 |---|---|
-| Formula `G_σ`, kernel 5×5 sa σ = 1, 3D kriva | `docs/Racunske vezbe - prezentacije/CV02a_Filtiranje.pdf`, str. 8, „Bitni filtri: Gausov filter“ (gore levo) |
+| Formula `G_σ`, kernel 5×5 sa σ = 1, 3D kriva | `docs/refs/predavanja/CV02a_Filtiranje.pdf`, str. 8, „Bitni filtri: Gausov filter“ (gore levo) |
 | Dva Gausa σ = jedan σ√2, Gaus je low-pass, separabilnost | CV02a, str. 8, „Gausov filter“ (dole desno) |
 | Polu-širina filtra ≈ 3σ | CV02a, str. 9, „Praktična pitanja“ (dole desno) |
-| Kernel ima Gausovu raspodelu, kriva (σ = 1), kerneli 1/16 i 1/273 | `docs/Racunske vezbe - prezentacije/Рачунарски вид - други термин.pdf`, str. 7 |
+| Kernel ima Gausovu raspodelu, kriva (σ = 1), kerneli 1/16 i 1/273 | `docs/refs/vezbe/Рачунарски вид - други термин.pdf`, str. 7 |
 | `cv.GaussianBlur(img, (7, 7), 1)` pre smanjivanja slike | CV02b, str. 5, „Algoritam za smanjivanje slike dva puta“ (gore desno) |
 | Gaus u frekvenciji, „beli šum jačine …“ | CV02b, str. 14 |
 | `np.random.normal(0, 1, (3, 4))` | `Python_Numpy_OpenCV_Matplotlib.pptx.pdf`, str. 39 |
-| Komentar „Gausov kernel … sa standardnom devijacijom 7“ | `docs/Filtering.py`, red 67 |
-| σ u rešenjima Lab 1 | `lab1/Zadatak 1/zadatak1.py:34`, `lab1/Zadatak 2/zadatak2.py:30–31` |
+| Komentar „Gausov kernel … sa standardnom devijacijom 7“ | `examples/Filtering.py`, red 67 |
+| σ u rešenjima Lab 1 | `labs/lab1/Zadatak 1/zadatak1.py:34`, `labs/lab1/Zadatak 2/zadatak2.py:30–31` |
 
 ## Provera znanja
 

@@ -1,7 +1,7 @@
 # Maska
 
 > Računarski vid, računske vežbe, termin 3 (binarne slike, prag, morfologija, Canny). To je gradivo za **Lab 2 (26.11.)**.
-> Primeri sa kodom: [maska-primeri.md](maska-primeri.md).
+> Primeri sa kodom: [maska_primeri.md](maska_primeri.md).
 
 ## Kratak odgovor
 
@@ -117,8 +117,8 @@ Isti princip „bira šta ostaje“, samo što maska sad stoji na **spektru**, a
 
 | Filter | Maska na pomerenom spektru (`fftshift`) | Gde je u projektu |
 |---|---|---|
-| Idealni **NP** (niskopropusni) | beli krug u centru (niske frekvencije) | `docs/Filtering.py`, `low_pass_filter`, radijus 50 |
-| Idealni **VP** (visokopropusni) | obrnuto: crn krug u centru, `1 − maska` | `docs/Filtering.py`, `high_pass_filter` |
+| Idealni **NP** (niskopropusni) | beli krug u centru (niske frekvencije) | `examples/Filtering.py`, `low_pass_filter`, radijus 50 |
+| Idealni **VP** (visokopropusni) | obrnuto: crn krug u centru, `1 − maska` | `examples/Filtering.py`, `high_pass_filter` |
 | **Notch** | crne tačkice samo na vrhovima periodičnog šuma | Lab 1, Zadatak 4: `F[maska] = 0` |
 
 NP maska i VP maska zajedno pokrivaju ceo spektar, pa je **NP slika + VP slika = originalna slika** (provereno kodom).
@@ -126,7 +126,7 @@ NP maska i VP maska zajedno pokrivaju ceo spektar, pa je **NP slika + VP slika =
 ### Lab 1, Zadatak 4: maska je srce rešenja
 
 Zadatak kaže: nađi svetle tačke u amplitudi spektra i postavi ih na 0. Taj spisak tačaka **je maska**,
-i to napravljena tačno alatima iz 3. termina (`lab1/Zadatak 4/zadatak4.py`, redovi 46–57):
+i to napravljena tačno alatima iz 3. termina (`labs/lab1/Zadatak 4/zadatak4.py`, redovi 46–57):
 
 ```python
 D = S - cv2.blur(S, (15, 15))                       # koliko je tačka svetlija od okoline
@@ -198,7 +198,7 @@ Ali za prikaz (`plt.imshow`, `cv2.imshow`) i za `bitwise_not` drži se dogovora 
 
 ## Gde je to u projektu
 
-- Slajdovi: `docs/Racunske vezbe - prezentacije/Рачунарски вид - трећи термин.pdf`
+- Slajdovi: `docs/refs/vezbe/Рачунарски вид - трећи термин.pdf`
   (str. 11 binarne slike, 12 pragovanje, 13 morfologija, 14–15 rekonstrukcija sa slikama maske i markera, 17 Canny).
-- Lab 1, maska u praksi: `lab1/Zadatak 1/zadatak1_staro.py` (maska šuma + `cv2.inpaint`), `lab1/Zadatak 4/zadatak4.py` (notch maska na spektru).
-- Kod sa vežbi: `docs/Filtering.py` (`low_pass_filter` i `high_pass_filter` prave kružnu masku petljom).
+- Lab 1, maska u praksi: `labs/lab1/Zadatak 1/zadatak1_staro.py` (maska šuma + `cv2.inpaint`), `labs/lab1/Zadatak 4/zadatak4.py` (notch maska na spektru).
+- Kod sa vežbi: `examples/Filtering.py` (`low_pass_filter` i `high_pass_filter` prave kružnu masku petljom).

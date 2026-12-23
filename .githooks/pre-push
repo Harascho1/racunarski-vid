@@ -1,0 +1,40 @@
+#!/bin/sh
+# Odbija direktan push na master i push komita koji dodaje ili menja .zip fajl.
+# Radi se na zasebnoj grani, pa Pull Request; sadržaj ide kao obični fajlovi, ne kao zip.
+# Zašto i kako uključiti: knowledge/workflow/git.md
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/master" ]; then
+        echo "Greška: direktan push na master nije dozvoljen." >&2
+        echo "Napravi granu, pushuj nju i otvori Pull Request:" >&2
+        echo "  git switch -c tip/ime-grane   (tip: fix/, docs/ ili feat/)" >&2
+        echo "  git push -u origin ime-grane" >&2
+        echo "Detalji: knowledge/workflow/git.md" >&2
+        exit 1
+    fi
+
+    # Brisanje grane na origin-u ne šalje komitove.
+    case "$local_sha" in
+        *[!0]*) ;;
+        *) continue ;;
+    esac
+
+    # Komitovi koji odlaze: posle onoga što origin već ima na toj grani, a za novu granu
+    # (ili nepoznat sha) svi kojih nema ni na jednoj grani origin-a.
+    if echo "$remote_sha" | grep -q '[^0]' && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+        opseg="$remote_sha..$local_sha"
+    else
+        opseg="$local_sha --not --remotes"
+    fi
+
+    # shellcheck disable=SC2086 # opseg namerno deli na reči (sha i opcije)
+    zipovi=$(git log --format= --name-only --diff-filter=ACMR $opseg | grep -i '\.zip$' | sort -u)
+    if [ -n "$zipovi" ]; then
+        echo "Greška: zip fajl se ne pushuje:" >&2
+        echo "$zipovi" | sed 's/^/  /' >&2
+        echo "Izbaci ga iz komita i komituj sadržaj kao obične fajlove." >&2
+        echo "Detalji: knowledge/workflow/git.md" >&2
+        exit 1
+    fi
+done
+exit 0

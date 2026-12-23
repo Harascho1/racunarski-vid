@@ -3,9 +3,9 @@
 **Lab 1 je u četvrtak 19.11.2026.** Nosi 10 poena: zadatak (5) + test (5).
 - **Test pokriva termine 1 i 2** računskih vežbi i predavanja. Termin 3 (histogram, morfologija, Canny) dolazi tek na Lab 2 (26.11.).
 - Uslov za izlazak na ispit je 25/50 poena sa svih 5 lab vežbi.
-- Predavanja su `docs/.../CV02a_Filtiranje.pdf` i `CV02b_Frekventni_domen.pdf` (prof. Milosavljević). Sve što one dodaju u odnosu na računske je u **Bloku 4**.
+- Predavanja su `docs/refs/predavanja/CV02a_Filtiranje.pdf` i `CV02b_Frekventni_domen.pdf` (prof. Milosavljević). Sve što one dodaju u odnosu na računske je u **Bloku 4**.
 
-Šta se gde nalazi:
+Šta se gde nalazi (`primeri/` i `Zadatak K/` su u `labs/lab1/`):
 
 | Fajl | Šta je |
 |---|---|
@@ -14,14 +14,14 @@
 | `primeri/izlaz/` | slike iz primera (`p_aliasing.png`, `p_dekonvolucija.png`) |
 | `Zadatak 1/zadatak1.py` … `Zadatak 4/zadatak4.py` | rešenja lab zadataka, svako u folderu svog zadatka pored ulaznih slika |
 | `Zadatak K/izlaz/` | rezultati zadatka K (`z1_pregled.png` … `z4_pregled.png`) |
-| `~/vid/docs/Filtering.py` | primer koda sa vežbi (FFT, LP/HP filter, dodavanje periodičnog šuma). Ima zamke, vidi Blok 4C |
+| `examples/Filtering.py` | primer koda sa vežbi (FFT, LP/HP filter, dodavanje periodičnog šuma). Ima zamke, vidi Blok 4C |
 
 Pokretanje:
 ```bash
-cd ~/vid/lab1
-../.venv/bin/python primeri/primeri_racunske.py
-../.venv/bin/python primeri/primeri_predavanja.py
-../.venv/bin/python "Zadatak 1/zadatak1.py"     # isto za 2, 3, 4
+cd labs/lab1
+../../.venv/bin/python primeri/primeri_racunske.py
+../../.venv/bin/python primeri/primeri_predavanja.py
+../../.venv/bin/python "Zadatak 1/zadatak1.py"     # isto za 2, 3, 4
 ```
 
 ---
@@ -285,7 +285,7 @@ Sa slajda: `f = [[1,2],[3,4]]` daje `F = [[10,-2],[-4,0]]`.
 - **B(0,0) = DC komponenta** (srednji intenzitet bloka). Gore-levo su niske frekvencije, dole-desno visoke.
 - U skripti: od 64 koeficijenta 52 postanu nule, a greška je samo ~3 nivoa sive.
 
-### 4C. Python slajdovi i `docs/Filtering.py`
+### 4C. Python slajdovi i `examples/Filtering.py`
 
 Python prezentacija je uglavnom osnovni Python i NumPy. Za lab je bitno:
 - Na labu je **PyCharm** i `pip install opencv-contrib-python==4.5.5.62`. Na slajdovima piše `import cv2 as cv`, što je isto kao `cv2` sa kraćim imenom.
@@ -295,7 +295,7 @@ Python prezentacija je uglavnom osnovni Python i NumPy. Za lab je bitno:
 - Na slajdu „OpenCV Hello World“ piše `COLOR_RGB2GRAY` za kameru. Tačno je `BGR2GRAY`, jer kamera vraća BGR.
 - Zamka (nije na slajdu): `uint8` se prelije. `np.uint8(200) + np.uint8(100)` = 44, a `cv2.add` daje 255.
 
-**`docs/Filtering.py`** (kod sa vežbi) radi Gaus i pomeraj u prostoru, dodaje periodični šum (dve simetrične tačke na ±50 u spektru, kao u Zadatku 4) i idealni LP/HP filter (krug radijusa 50). Ima zamke koje treba da znaš ako te pitaju:
+**`examples/Filtering.py`** (kod sa vežbi) radi Gaus i pomeraj u prostoru, dodaje periodični šum (dve simetrične tačke na ±50 u spektru, kao u Zadatku 4) i idealni LP/HP filter (krug radijusa 50). Ima zamke koje treba da znaš ako te pitaju:
 1. `cv2.getGaussianKernel(21, 7)` vraća **vektor 21×1**, a ne 21×21, pa `filter2D` zamuti **samo vertikalno** (provereno). Za pravi 2D Gaus: `k @ k.T` ili `cv2.GaussianBlur(img, (21,21), 7)`.
 2. Komentar kaže da je u kernelu 1, a kod upisuje **2**. Slika je zato pomerena ulevo i **duplo svetlija** (preko 255 se odseca).
 3. Komentar kaže da `ifftshift` nije potreban. Ovde radi samo zato što se uzima `np.abs` i slika je parne veličine (512). Bez `abs` dobio bi znakove kao šahovnicu, `(−1)^(x+y)`. Pravilno je `np.fft.ifft2(np.fft.ifftshift(F))`.

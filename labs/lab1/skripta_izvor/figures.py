@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-LAB = Path("/home/luka/vid/lab1")
+LAB = Path(__file__).resolve().parents[1]
 OUT = Path(__file__).resolve().parent / "out" / "img"
 OUT.mkdir(parents=True, exist_ok=True)
 

@@ -1,11 +1,11 @@
 # Lab 2: rešenja i objašnjenje
 
 **Lab 2 je u četvrtak 26.11.2026.** Gradivo je 3. termin računskih vežbi: histogram, binarne slike, prag,
-morfološke operacije, morfološka rekonstrukcija i Canny (`docs/.../Рачунарски вид - трећи термин.pdf`).
+morfološke operacije, morfološka rekonstrukcija i Canny (`docs/refs/vezbe/Рачунарски вид - трећи термин.pdf`).
 
 | Fajl | Šta je |
 |---|---|
-Svaki zadatak je u svom folderu: slike iz materijala, rešenje i rezultati (`izlaz/`) su zajedno.
+Svaki zadatak je u svom folderu u `labs/lab2/`: slike iz materijala, rešenje i rezultati (`izlaz/`) su zajedno.
 
 | Fajl | Šta je |
 |---|---|
@@ -17,8 +17,8 @@ Svaki zadatak je u svom folderu: slike iz materijala, rešenje i rezultati (`izl
 Pokretanje (svaki skript je proveren na OpenCV **4.5.5** kao na labu i na 5.0.0 kod kuće, isti ispis).
 Putanje su vezane za folder skripte, pa nije bitno odakle pokrećeš:
 ```bash
-cd ~/repos/faks/vid/lab2
-../.venv/bin/python "Zadatak 1/zadatak1.py"      # isto za 3 i 4
+cd labs/lab2
+../../.venv/bin/python "Zadatak 1/zadatak1.py"      # isto za 3 i 4
 ```
 
 **Napomene o materijalima.**
@@ -321,4 +321,4 @@ tačke ∝ r², pa je tada pokrivena površina ∝ tamnoća. Pikseli unutar tač
 | Rekonstrukcija | ulaz marker i maska, dilatacija (ili erozija) do zasićenja, izlaz su objekti maske koji sadrže marker |
 | Canny | gradijent → NMS → niži prag = maska → viši prag = marker → rekonstrukcija |
 
-Detaljnije o maski, markeru i rekonstrukciji (sa pokretanim primerima): `knowledge/maska.md` i `knowledge/maska-primeri.md`.
+Detaljnije o maski, markeru i rekonstrukciji (sa pokretanim primerima): `knowledge/maska.md` i `knowledge/maska_primeri.md`.

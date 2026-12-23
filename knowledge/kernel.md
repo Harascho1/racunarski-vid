@@ -1,7 +1,7 @@
 # Kernel (jezgro filtra)
 
 > Računarski vid, računske vežbe, termin 2 (LTI sistemi, konvolucija, filtri).
-> Primeri sa kodom i katalog kernela: [kernel-primeri.md](kernel-primeri.md).
+> Primeri sa kodom i katalog kernela: [kernel_primeri.md](kernel_primeri.md).
 
 ## Kratak odgovor
 
@@ -42,7 +42,7 @@ Ulaz: jedan beli piksel          Izlaz filtra: kernel (u konvoluciji)
 
 ⚠️ **Tačna nijansa:** ovo važi doslovno za **pravu konvoluciju**. `cv2.filter2D` radi **korelaciju**,
 pa na delta slici vrati kernel **okrenut za 180°** (provereno kodom). Za simetrične kernele (box, Gaus)
-nema razlike. Vidi [kernel-primeri.md](kernel-primeri.md#1-kernel--impulsni-odziv-provera-kodom).
+nema razlike. Vidi [kernel_primeri.md](kernel_primeri.md#1-kernel--impulsni-odziv-provera-kodom).
 
 ## Kako se kernel primenjuje
 
@@ -172,6 +172,6 @@ Reč „kernel“ ima i druga značenja (jezgro operativnog sistema, kernel u SV
 
 ## Gde je to u projektu
 
-- Slajdovi: `docs/Racunske vezbe - prezentacije/` (`Рачунарски вид - други термин.pdf`, `CV02a_Filtiranje.pdf`).
-- Plan učenja: `lab1/PLAN_UCENJA.md` (Blok 2 i Blok 4A).
-- Proverene skripte: `lab1/primeri/primeri_predavanja.py`, `lab1/primeri/primeri_racunske.py`, `lab1/Zadatak 2/zadatak2.py`.
+- Slajdovi: `docs/refs/vezbe/Рачунарски вид - други термин.pdf`, `docs/refs/predavanja/CV02a_Filtiranje.pdf`.
+- Plan učenja: `lab1_plan_ucenja.md` (Blok 2 i Blok 4A).
+- Proverene skripte: `labs/lab1/primeri/primeri_predavanja.py`, `labs/lab1/primeri/primeri_racunske.py`, `labs/lab1/Zadatak 2/zadatak2.py`.

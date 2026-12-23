@@ -2,7 +2,7 @@
 Primeri iz PREDAVANJA (prof. Milosavljević): CV02a_Filtiranje i CV02b_Frekventni_domen.
 Svaki primer sa slajda gde piše „?“ je ovde izračunat i proveren.
 
-Pokretanje:  cd ~/vid/lab1/primeri && ../../.venv/bin/python primeri_predavanja.py
+Pokretanje:  cd labs/lab1/primeri && ../../../.venv/bin/python primeri_predavanja.py
 Slike se snimaju u izlaz/p_*.png
 """
 import os

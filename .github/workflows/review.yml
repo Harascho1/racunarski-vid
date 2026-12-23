@@ -1,0 +1,28 @@
+# Kad PR otvori neko drugi, a ne vlasnik repoa (Harascho1), vlasnik se dodaje za review.
+# Na privatnom repou sa GitHub Free planom CODEOWNERS ne traži review automatski, pa ide preko Actions-a.
+# pull_request_target da bi i PR iz forka dobio token sa pravom pisanja; kod iz PR-a se ne pokreće.
+
+name: review za tudje pr
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  zatrazi-review:
+    if: >-
+      github.event.pull_request.user.login != github.repository_owner
+      && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: dodaj vlasnika repoa za review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REVIEWER: ${{ github.repository_owner }}
+        run: >-
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers"
+          -f "reviewers[]=$REVIEWER" --silent
