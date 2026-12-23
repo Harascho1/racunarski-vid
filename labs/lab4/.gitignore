@@ -1,4 +1,2 @@
 # model se ne komituje (20 MB): ultralytics ga sam skine, a ima ga i u materijalu sa vežbi
 *.pt
-# izlazni snimak (18 MB) se pravi za pola minuta pokretanjem zadatak1.py
-cars_smer.mp4

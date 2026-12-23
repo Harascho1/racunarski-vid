@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 *.zip
 node_modules/
+# rezultati lab vežbi: prave se pokretanjem skripte
+labs/**/izlaz/
