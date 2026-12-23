@@ -16,6 +16,7 @@ Kratki, proveravani odgovori na pojedinačna pitanja iz predmeta. Svaki fajl se 
 | Lab 1: skripta | [lab1_skripta.md](lab1_skripta.md) | kako se pravi `docs/crafted/lab1_skripta.pdf` |
 | Lab 2: objašnjenje | [lab2_objasnjenje.md](lab2_objasnjenje.md) | histogram matching, bele zvezde, Comic filter |
 | Lab 3: objašnjenje | [lab3_objasnjenje.md](lab3_objasnjenje.md) | panorama: SIFT, RANSAC, homografija |
+| Lab 4: objašnjenje | [lab4_objasnjenje.md](lab4_objasnjenje.md) | praćenje automobila: YOLO, ByteTrack, smer PREMA/OD iz centra okvira, pitanja za odbranu; slika [slike/lab4_smer.png](slike/lab4_smer.png), PDF `docs/crafted/lab4_objasnjenje.pdf` |
 | Mapa repoa | [gde_je_sta.md](gde_je_sta.md) | gde je kod i kako se pokreće |
 | Izvori | [reference.md](reference.md) | oznake izvora: fajl u `docs/refs/` i strana |
 | Pravila koda | [pravila/](pravila/README.md) | pravila pisanja koda za ovaj predmet |
