@@ -39,6 +39,9 @@ odeljcima na dnu.
 - `examples/`: kod podeljen na vežbama (`Filtering.py`, `HistMorf/`, `Morfoloske/`, `YOLO/`). Uz
   `YOLO/crowd_tracking.py` idu snimci i model iz `crowd_tracking.zip` sa stranice predmeta; nisu u
   gitu jer su veliki (52 MB).
+- `sim/`: kviz za Lab 4 u pregledaču. `pitanja.js` pravi pitanja i računa odgovore, `app.js` je
+  interfejs, `slike/ulica.jpg` je fotografija za pitanje o klasama. Oblici pitanja su sa ranijih
+  kvizova, a brojevi su svaki put drugi.
 - `knowledge/slike/*.py`: skripte koje prave slike za beleške.
 - `tools/md_u_pdf.py`: pravi PDF od beleške, `knowledge/ime.md` → `docs/crafted/ime.pdf`.
 
@@ -52,6 +55,12 @@ Python okruženje je `.venv/` u korenu (nije u gitu). Na labu je OpenCV 4.5.5. I
 .venv/bin/python "labs/lab1/Zadatak 1/zadatak1.py"   # isto za ostale vežbe i zadatke
 ```
 
+Kviz se otvara duplim klikom na `sim/index.html` ili iz terminala. Server i internet nisu potrebni:
+
+```bash
+xdg-open sim/index.html
+```
+
 Lab 4 traži još `ultralytics` i `lap` u `.venv/`. PDF od beleške (treba `uv` i Chrome):
 
 ```bash
@@ -63,7 +72,8 @@ Rešenja nalaze svoje slike sama, bez obzira na to odakle se pokreću. Kod iz `e
 
 ## Testovi: mesto i odstupanja
 
-Nema.
+`sim/test_pitanja.js` proverava pitanja iz kviza i traži `node`. Pokreće ga `tools/test.sh`.
+Odstupanja nema.
 
 ## Review za tuđe PR-ove
 
