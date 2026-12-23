@@ -3,7 +3,7 @@
 **Zadatak.** Na snimku ulice treba pratiti automobile i na okviru (bounding box) svakog ispisati da li ide ka
 kameri (`PREMA`) ili od nje (`OD`). Za praćenje se koristi YOLO sa računskih vežbi, a smer određuje naš algoritam.
 
-![Rezultat: zeleno PREMA, crveno OD, sivo STOJI](../labs/lab4/Zadatak%201/izlaz/frejm_144.jpg)
+![Rezultat: zeleno PREMA, crveno OD, sivo STOJI](slike/lab4_rezultat.jpg)
 
 ## Ukratko
 
@@ -22,8 +22,10 @@ kameri (`PREMA`) ili od nje (`OD`). Za praćenje se koristi YOLO sa računskih v
 | `zadatak1.py` | rešenje |
 | `cars.mp4` | ulaz: 1280×720, 24 fps, 192 frejma (8 s) |
 | `yolo26s.pt` | model sa vežbi (nije u gitu, ultralytics ga sam skine ako ga nema) |
-| `izlaz/cars_smer.mp4` | ceo snimak sa oznakama (nije u gitu, napravi se pokretanjem) |
+| `izlaz/cars_smer.mp4` | ceo snimak sa oznakama |
 | `izlaz/frejm_048.jpg`, `izlaz/frejm_144.jpg` | dva frejma iz rezultata |
+
+`izlaz/` nije u gitu, napravi se pokretanjem.
 
 ```bash
 python zadatak1.py                 # prozor + snimak, q prekida

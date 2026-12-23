@@ -30,7 +30,9 @@ odeljcima na dnu.
 ## Gde je kod
 
 - `labs/labN/Zadatak K/zadatakK.py`: rešenje zadatka, u istom folderu sa ulaznim slikama.
-  Rezultati su u `labs/labN/Zadatak K/izlaz/`.
+  Rezultati su u `labs/labN/Zadatak K/izlaz/`. Nijedan `izlaz/` u `labs/` nije u gitu
+  (`.gitignore`): napravi se pokretanjem skripte. Slika koja treba belešci kopira se u
+  `knowledge/slike/`.
 - `labs/lab1/primeri/`: naši primeri sa predavanja i računskih, za pripremu Lab 1.
 - `labs/lab1/skripta_izvor/`: izvor za `docs/crafted/lab1_skripta.pdf`
   ([lab1_skripta.md](lab1_skripta.md)).
