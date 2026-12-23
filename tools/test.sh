@@ -17,8 +17,7 @@ done
 # --- testovi predmeta ---
 # Ovde idu komande koje pokreću testove predmeta, svaka u ovom obliku:
 #   echo "== opis"; komanda || palo=1
-# Kad predmet dobije testove, red ispod se briše.
-echo "Testovi predmeta: nema (dodaj ih u tools/test.sh)"
+echo "== sim/test_pitanja.js"; node sim/test_pitanja.js || palo=1
 # --- kraj testova predmeta ---
 
 if [ "$palo" -eq 0 ]; then

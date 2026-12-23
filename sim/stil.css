@@ -1,0 +1,97 @@
+:root {
+  color-scheme: light dark;
+  --pozadina: #f4f6f6; --list: #fff; --tekst: #1c2628; --tiho: #5b6a6d; --linija: #d3dbdc;
+  --glavna: #0b6370; --na-glavnoj: #fff; --izbor: #e2eff1;
+  --dobro: #1f7a3d; --dobro-p: #e4f3e8; --lose: #b3261e; --lose-p: #fbe9e7; --kod: #edf1f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pozadina: #131a1b; --list: #1c2527; --tekst: #e4ebec; --tiho: #9aabae;
+    --linija: #354447; --glavna: #6cc3d0; --na-glavnoj: #0c2024; --izbor: #213a3f;
+    --dobro: #7fd29a; --dobro-p: #1b3524; --lose: #ff9f95; --lose-p: #402220; --kod: #131a1b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pozadina); color: var(--tekst); font: 17px/1.55 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 16px;
+  padding: 10px max(16px, calc(50vw - 430px)); background: var(--list); border-bottom: 1px solid var(--linija); }
+header a { color: inherit; font-weight: 650; text-decoration: none; }
+#stanje { color: var(--tiho); font-variant-numeric: tabular-nums; }
+main { max-width: 892px; margin: 0 auto; padding: 28px 16px 80px; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 1.1rem; margin: 34px 0 10px; }
+p { margin: 0 0 12px; }
+.tiho, .sitno { color: var(--tiho); }
+.sitno { font-size: .88rem; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--glavna); outline-offset: 2px; }
+
+.izbor { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.izbor button { display: flex; flex-direction: column; text-align: left; padding: 14px 16px; background: var(--list); border: 1px solid var(--linija); border-radius: 8px; }
+.izbor button:hover { border-color: var(--glavna); }
+.izbor b, .izbor span { display: block; }
+.izbor span { color: var(--tiho); font-size: .9rem; }
+.izbor .uspeh { margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+.pitanje { background: var(--list); border: 1px solid var(--linija); border-radius: 8px; padding: 20px; margin: 0 0 20px; }
+.pitanje > .naslov { font-size: .9rem; font-weight: 650; color: var(--tiho); margin-bottom: 10px; }
+.opcije { display: grid; gap: 8px; margin-top: 16px; }
+.opcija { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 12px;
+  background: none; border: 1px solid var(--linija); border-radius: 6px; }
+.opcija:not(:disabled):hover { border-color: var(--glavna); }
+.opcija:disabled { cursor: default; color: inherit; }
+.opcija > .slovo { flex: none; width: 1.3em; color: var(--tiho); font-weight: 650; }
+.opcija > .sadrzaj { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.opcija > .znak { flex: none; font-size: .88rem; font-weight: 650; }
+.opcija[aria-pressed=true] { background: var(--izbor); border-color: var(--glavna); }
+.opcija.tacna { background: var(--dobro-p); border-color: var(--dobro); }
+.opcija.tacna > .znak { color: var(--dobro); }
+.opcija.pogresna { background: var(--lose-p); border-color: var(--lose); }
+.opcija.pogresna > .znak { color: var(--lose); }
+.siroko .opcije { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.siroko .opcija { flex-wrap: wrap; align-items: baseline; }
+.siroko .opcija > .sadrzaj { order: 3; flex: 1 0 100%; }
+.objasnjenje { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--linija); }
+.objasnjenje p:last-child { margin-bottom: 0; }
+
+.akcije { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.akcije button { padding: 9px 18px; border: 1px solid var(--glavna); border-radius: 6px; background: none; color: var(--glavna); font-weight: 600; }
+.akcije button.glavno { background: var(--glavna); color: var(--na-glavnoj); }
+.rezultat { margin-bottom: 22px; }
+
+code, pre { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .88em; }
+code { background: var(--kod); padding: .1em .3em; border-radius: 3px; }
+pre { background: var(--kod); padding: 12px; border-radius: 6px; overflow-x: auto; margin: 0 0 12px; line-height: 1.45; }
+.mat { position: relative; border-collapse: collapse; margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
+.mat::before, .mat::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; border: 2px solid; }
+.mat::before { left: 0; border-right: 0; }
+.mat::after { right: 0; border-left: 0; }
+.opcija .mat { margin: 2px 0; }
+.mat td { padding: 1px 9px; text-align: right; }
+.raz { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.35; }
+.raz > span { padding: 0 5px; }
+.raz > span:first-child { border-bottom: 1px solid; }
+
+svg { display: block; max-width: 100%; height: auto; }
+.crtez { width: 440px; margin: 0 0 12px; }
+.crtez text { font-size: 14px; fill: var(--tekst); }
+.crtez .siva { fill: #c9d0d1; stroke: #4a5557; }
+.crtez .zuta { fill: #ffe14d; stroke: #4a5557; }
+.crtez .crvena { fill: none; stroke: #d11; stroke-width: 3; }
+.crtez .siva ~ text { font-weight: 600; }
+.crtez .siva ~ .crvena ~ text:nth-of-type(-n+2) { fill: #a00; }
+.reg { stroke: #333; }
+.rG { fill: #9a9f9f; } .rE, .rF { fill: #dfe3e3; } .rA { fill: #ffe94d; } .rB { fill: #ff5a4d; } .rC { fill: #4de1f0; } .rD { fill: #4ddc4d; }
+.crtez .slovo { fill: #111; font-size: 24px; }
+.strelica { width: 110px; margin: 4px 0 14px; fill: var(--tekst); }
+.ulica { width: 100%; border-radius: 4px; }
+.pitanje > .tekst .ulica { max-width: 620px; margin-bottom: 12px; }
+.ulica rect { fill: none; stroke-width: 5; }
+.k0 { stroke: #ff2d2d; } .k1 { stroke: #ffd500; } .k2 { stroke: #19e0ff; } .k9 { stroke: #ff3df2; } .k24 { stroke: #6dff3d; }
+.okviri { width: 260px; max-height: 260px; margin-bottom: 6px; }
+.okviri rect { stroke-width: 2; vector-effect: non-scaling-stroke; }
+.okviri .pravi { fill: #1f9d4d44; stroke: #1f9d4d; }
+.okviri .pred { fill: #e0561b44; stroke: #e0561b; stroke-dasharray: 5 3; }
+.kljuc { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-left: 8px; }
+.kljuc:first-child { margin-left: 0; }
+.kljuc.pravi { background: #1f9d4d; } .kljuc.pred { background: #e0561b; }
