@@ -1,6 +1,6 @@
 # Proverava da je naslov PR-a oblika tip(oblast): opis, da ime grane počinje sa tip/ i da je tip
 # isti. Tip je fix, docs ili feat. Naslov PR-a postaje poruka squash komita na masteru.
-# Pravilo: CLAUDE.md, deo „Git i PR“
+# Pravilo: knowledge/workflow/tipovi.md
 # Naslov i grana se prosleđuju kroz env, a ne direktno u skriptu, da tekst iz PR-a ne postane komanda.
 
 name: tip pr-a

@@ -1,0 +1,31 @@
+# Zajednički fajlovi: menjaju se samo u template-faks, a u predmet stižu skriptom
+# tools/uskladi-sa-sablonom.sh. Jedna putanja po redu.
+knowledge/workflow/README.md
+knowledge/workflow/pocetak.md
+knowledge/workflow/git.md
+knowledge/workflow/tipovi.md
+knowledge/workflow/pr.md
+knowledge/workflow/alati.md
+knowledge/workflow/testovi.md
+knowledge/workflow/beleske.md
+knowledge/sablon/README.md
+knowledge/sablon/zajednicko.txt
+.githooks/pre-push
+.github/workflows/tip-pr.yml
+.github/workflows/review.yml
+.claude/commands/cleanup.md
+.claude/commands/pravila.md
+.claude/agents/odgovor-iz-repoa.md
+.opencode/commands/cleanup.md
+.opencode/commands/pravila.md
+.opencode/agents/odgovor-iz-repoa.md
+.opencode/plugins/cleanup-branches.ts
+.opencode/plugins/claude-md-warning.ts
+tools/cleanup-merged-branches.sh
+tools/uskladi-sa-sablonom.sh
+tools/testlib.sh
+tools/test_testlib.sh
+tools/test_sablon.sh
+tools/test_pre_push.sh
+tools/test_cleanup.sh
+tools/test_uskladi.sh

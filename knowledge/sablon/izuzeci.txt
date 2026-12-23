@@ -1,0 +1,5 @@
+# Izuzeci od provere rasporeda (tools/test_sablon.sh) koji važe samo za ovaj predmet.
+# Jedna putanja po redu, a folder se završava sa /. Iznad svake stoji red sa razlogom.
+# Izuzetak važi tek kad ga Luka prihvati. Primer:
+#   # podeljeno na vežbama, ne menja se
+#   examples/projekat/README.md

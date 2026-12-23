@@ -2,7 +2,7 @@
 
 > Za lab računare: PyCharm, `opencv-contrib-python==4.5.5.62`, samo `cv2`, `numpy`, `matplotlib`.
 > Svaki kod i svaka poruka greške ovde su pokrenuti na **OpenCV 4.5.5** (kao na labu) i na 5.0.0.
-> Putanje su relativne u odnosu na `lab1/`.
+> Putanje su relativne u odnosu na `labs/lab1/`.
 
 ## 1. Kostur svake skripte
 

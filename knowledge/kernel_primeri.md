@@ -97,7 +97,7 @@ print(np.allclose(sh, 2 * I - bl))                    # True: 2I − blur(I) = I
 
 ⚠️ `cv2.getGaussianKernel(ksize, sigma)` vraća **vektor `ksize × 1`**, a ne matricu.
 Ako ga proslediš `filter2D`-u, zamutićeš samo u jednom pravcu. Za pravi 2D kernel pomnoži vektor sa
-njegovim transponatom (ova greška je u `docs/Filtering.py`, vidi `PLAN_UCENJA.md` Blok 4C).
+njegovim transponatom (ova greška je u `examples/Filtering.py`, vidi `lab1_plan_ucenja.md` Blok 4C).
 
 ```python
 g1 = cv2.getGaussianKernel(5, 1.0)         # oblik (5, 1), zbir 1
@@ -168,7 +168,7 @@ print(float(H[0, 0].real))                 # 1.0: H(0,0) = zbir elemenata kernel
 
 Šablon za filtriranje preko FFT-a (Zadatak 2): `F = fft2(slika, s=(P,Q))`, `H = fft2(kernel, s=(P,Q))`,
 rezultat `ifft2(F * H)`, pa isecanje sa pomerajem `k // 2` (centar kernela je u `(k//2, k//2)`, a ne u `(0,0)`).
-Potpun primer: `lab1/Zadatak 2/zadatak2.py`.
+Potpun primer: `labs/lab1/Zadatak 2/zadatak2.py`.
 
 ## 7. Medijan nije linearan, pa nema kernel
 

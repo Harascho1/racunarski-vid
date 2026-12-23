@@ -107,7 +107,7 @@ print(np.array_equal(krug > 0, krug_jedn))                  # True
 Primetiti: `cv2.threshold` je **strogo veće**, a `cv2.inRange` uključuje obe granice.
 `cv2.circle` prima centar kao **(x, y)**, a NumPy indeksira kao **[y, x]**.
 
-Maska iz razlike (Lab 1, Zadatak 1, slika 3, `lab1/Zadatak 1/zadatak1_staro.py`): piksel je šum ako mnogo odstupa od jako zamućene
+Maska iz razlike (Lab 1, Zadatak 1, slika 3, `labs/lab1/Zadatak 1/zadatak1_staro.py`): piksel je šum ako mnogo odstupa od jako zamućene
 verzije slike, pa samo ti pikseli idu u `inpaint`:
 
 ```python
@@ -193,7 +193,7 @@ print(np.array_equal(R, R2))                                # True
 Tako dobijemo masku i marker sa slajda, a onda proverimo da rekonstrukcija daje pravi Canny.
 
 ```python
-slika = cv2.imread("lab1/Zadatak 2/primer.png", cv2.IMREAD_GRAYSCALE)   # pokreni iz ~/vid
+slika = cv2.imread("labs/lab1/Zadatak 2/primer.png", cv2.IMREAD_GRAYSCALE)   # pokreni iz korena repoa
 nizi, visi = 50, 150
 maska_c = cv2.Canny(slika, nizi, nizi)                      # sve ivice iznad NIŽEG praga
 marker_c = cv2.Canny(slika, visi, visi)                     # samo ivice iznad VIŠEG praga
@@ -208,7 +208,7 @@ Isto važi i za pragove 100/200 i 30/90.
 
 ## 7. Maska u frekventnom domenu
 
-Nastavlja se na `slika` iz bloka 6. Maska je bool krug radijusa 50 u centru pomerenog spektra, kao u `docs/Filtering.py`.
+Nastavlja se na `slika` iz bloka 6. Maska je bool krug radijusa 50 u centru pomerenog spektra, kao u `examples/Filtering.py`.
 
 ```python
 g = slika.astype(np.float64)
@@ -226,7 +226,7 @@ print(np.allclose(niske + visoke, g))                             # True
 pa dve maske zajedno pokrivaju ceo spektar i zbir NP i VP slike vraća original.
 Ovde je bool maska u redu jer je koristi NumPy, a ne OpenCV.
 
-Notch maska iz Lab 1, Zadatak 4 (`lab1/Zadatak 4/zadatak4.py`) je isti princip, samo što su „ugašene“ tačkice
+Notch maska iz Lab 1, Zadatak 4 (`labs/lab1/Zadatak 4/zadatak4.py`) je isti princip, samo što su „ugašene“ tačkice
 na vrhovima periodičnog šuma, a ne krug: `F_filt[maska] = 0`.
 
 ## 8. Zamke, pokazane kodom

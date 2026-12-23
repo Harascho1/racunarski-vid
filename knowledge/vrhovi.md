@@ -1,7 +1,7 @@
 # Vrhovi u spektru
 
 > Računarski vid, termin 2 i predavanje CV02b (frekventni domen). Gradivo za **Lab 1 (19.11.)**, Zadatak 4.
-> Kod: `lab1/Zadatak 4/zadatak4.py`. Slika uz ovu belešku: [slike/vrhovi.png](slike/vrhovi.png)
+> Kod: `labs/lab1/Zadatak 4/zadatak4.py`. Slika uz ovu belešku: [slike/vrhovi.png](slike/vrhovi.png)
 > (pravi je `slike/vrhovi_slika.py`).
 
 ## Kratak odgovor
@@ -125,7 +125,7 @@ To je opisano u [maska.md](maska.md), odeljak „Lab 1, Zadatak 4: maska je srce
 
 ## 4. Isto, samo obrnuto: kod sa vežbi DODAJE vrhove
 
-`docs/Filtering.py`, funkcija `fft_noise_addition` (redovi 18–29), dodaje periodični šum tako što upali par tačaka:
+`examples/Filtering.py`, funkcija `fft_noise_addition` (redovi 18–29), dodaje periodični šum tako što upali par tačaka:
 
 ```python
 img_fft_log[center[0] - 50, center[1] - 50] = 16    # tačka (−50, −50)
@@ -139,7 +139,7 @@ Provereno: kad se ova funkcija pusti na očišćenu sliku, dva najjača vrha u d
 
 ## 5. Kod za proveru
 
-Pokreni iz `~/vid`. Ispisi su isti na OpenCV 4.5.5 (lab) i 5.0.0 (tvoj venv).
+Pokreni iz korena repoa. Ispisi su isti na OpenCV 4.5.5 (lab) i 5.0.0 (tvoj venv).
 
 ```python
 import cv2
@@ -161,8 +161,8 @@ A = np.abs(np.fft.fftshift(np.fft.fft2(kose)))
 A[M // 2, N // 2] = 0
 print(np.argwhere(A > A.max() / 2) - [M // 2, N // 2])    # [[-100 -20] [100 20]]
 
-# 2) vrhovi u slika_0, isto kao lab1/Zadatak 4/zadatak4.py
-img = cv2.imread("lab1/Zadatak 4/slika_0.png", cv2.IMREAD_GRAYSCALE)
+# 2) vrhovi u slika_0, isto kao labs/lab1/Zadatak 4/zadatak4.py
+img = cv2.imread("labs/lab1/Zadatak 4/slika_0.png", cv2.IMREAD_GRAYSCALE)
 F = np.fft.fftshift(np.fft.fft2(img.astype(np.float64)))
 S = np.log1p(np.abs(F)).astype(np.float32)
 D = S - cv2.blur(S, (15, 15))
@@ -182,19 +182,19 @@ print(round(512 / np.hypot(100, 20), 2), 512 / 30)        # 5.02 17.066...  (per
 
 | Šta | Gde |
 |---|---|
-| Zadatak: „са амплитуде пронаћи светле тачке које генеришу шум… поставити на 0“ | `lab1/Лабораторијска вежба 1.pdf`, str. 2, 4. задатак |
-| Pruge ↔ tačke u spektru | `docs/Racunske vezbe - prezentacije/CV02b_Frekventni_domen.pdf`, str. 8, „Furijeova analiza slika“ (dole desno) |
+| Zadatak: „са амплитуде пронаћи светле тачке које генеришу шум… поставити на 0“ | `docs/refs/lab/Лабораторијска вежба 1.pdf`, str. 2, 4. задатак |
+| Pruge ↔ tačke u spektru | `docs/refs/predavanja/CV02b_Frekventni_domen.pdf`, str. 8, „Furijeova analiza slika“ (dole desno) |
 | Zbir pruga → zbir tačaka | CV02b, str. 9, „Signali se mogu kombinovati“ (gore levo) |
 | Šta znači položaj tačke | CV02b, str. 9, „Furijeove osnove“ (dole desno) i pitanje „Šta znači biti na mestu piksela x,y?“ (gore desno) |
 | Amplituda = jačina frekvencije | CV02b, str. 10, „Furijeova transformacija“ |
 | Prirodne slike: jake niske, slabe visoke frekvencije | CV02b, str. 11, „Šta sa fazom?“ |
 | Simetrija → vrhovi idu u parovima | CV02b, str. 12, „Svojstva Furijeove transformacije“ (gore levo) |
 | Uklanjanje pruga brisanjem frekvencija (primer sa Šiljom) | CV02b, str. 13, „Uklanjanje pojedinih frekvencija“ (dole levo) |
-| Spektar obične slike (Lena: slika, amplituda, faza) | `docs/Racunske vezbe - prezentacije/Рачунарски вид - други термин.pdf`, str. 8 |
-| Kod sa vežbi koji **dodaje** par vrhova | `docs/Filtering.py`, `fft_noise_addition`, redovi 18–29 (tačke u redovima 25–26) |
-| Kod koji vrhove **nalazi** | `lab1/Zadatak 4/zadatak4.py`, redovi 44–52 |
-| Kod koji ih **briše** | `lab1/Zadatak 4/zadatak4.py`, redovi 54–61 |
-| Rezultat za svih 5 slika, vrhovi zaokruženi | `lab1/Zadatak 4/izlaz/z4_pregled.png` |
+| Spektar obične slike (Lena: slika, amplituda, faza) | `docs/refs/vezbe/Рачунарски вид - други термин.pdf`, str. 8 |
+| Kod sa vežbi koji **dodaje** par vrhova | `examples/Filtering.py`, `fft_noise_addition`, redovi 18–29 (tačke u redovima 25–26) |
+| Kod koji vrhove **nalazi** | `labs/lab1/Zadatak 4/zadatak4.py`, redovi 44–52 |
+| Kod koji ih **briše** | `labs/lab1/Zadatak 4/zadatak4.py`, redovi 54–61 |
+| Rezultat za svih 5 slika, vrhovi zaokruženi | `labs/lab1/Zadatak 4/izlaz/z4_pregled.png` |
 
 ## Provera znanja
 

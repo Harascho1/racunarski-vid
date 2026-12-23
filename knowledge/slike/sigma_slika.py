@@ -1,6 +1,6 @@
-"""Pravi knowledge/slike/sigma.png (slika uz knowledge/standardna-devijacija.md).
+"""Pravi knowledge/slike/sigma.png (slika uz knowledge/standardna_devijacija.md).
 
-Pokretanje iz ~/vid:  python knowledge/slike/sigma_slika.py
+Pokretanje iz korena repoa:  python knowledge/slike/sigma_slika.py
 """
 
 from pathlib import Path
@@ -9,7 +9,7 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 
-KOREN = Path(__file__).resolve().parents[2]  # ~/vid
+KOREN = Path(__file__).resolve().parents[2]  # koren repoa
 rng = np.random.default_rng(0)
 
 
@@ -17,7 +17,7 @@ def gaus(x, s):
     return np.exp(-x**2 / (2 * s**2)) / (np.sqrt(2 * np.pi) * s)
 
 
-img = cv2.imread(str(KOREN / "lab1/Zadatak 2/primer.png"), cv2.IMREAD_GRAYSCALE)
+img = cv2.imread(str(KOREN / "labs/lab1/Zadatak 2/primer.png"), cv2.IMREAD_GRAYSCALE)
 isecak = img[950:1350, 850:1250]  # Velika crvena pega
 
 fig = plt.figure(figsize=(14, 7.5))

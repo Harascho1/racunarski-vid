@@ -1,9 +1,9 @@
 {
   "name": "lab1-skripta",
   "private": true,
-  "description": "Izvor za Lab1_skripta.pdf (HTML + KaTeX -> Chrome -> PDF)",
+  "description": "Izvor za docs/crafted/lab1_skripta.pdf (HTML + KaTeX -> Chrome -> PDF)",
   "scripts": {
-    "build": "../../.venv/bin/python prep.py && node build.js"
+    "build": "../../../.venv/bin/python prep.py && node build.js"
   },
   "dependencies": {
     "katex": "0.16.11",

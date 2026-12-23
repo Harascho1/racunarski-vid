@@ -1,6 +1,7 @@
 # Lab 3: panorama (SIFT + RANSAC + warpPerspective)
 
-Gradivo: `docs/Racunske vezbe - prezentacije/CV05b_RANSAC.pdf` (spajanje slika pomoću fičera, RANSAC, homografija).
+Gradivo: `docs/refs/predavanja/CV05b_RANSAC.pdf` (spajanje slika pomoću fičera, RANSAC, homografija).
+Putanje u tabeli su iz `labs/lab3/`.
 
 | Fajl | Šta je |
 |---|---|
@@ -12,7 +13,7 @@ Gradivo: `docs/Racunske vezbe - prezentacije/CV05b_RANSAC.pdf` (spajanje slika p
 
 Pokretanje (proveren na OpenCV 4.5.5 i 5.0.0):
 ```bash
-cd ~/repos/faks/vid/labs/lab3
+cd labs/lab3
 ../../.venv/bin/python "Zadatak 1/zadatak1.py"
 ```
 

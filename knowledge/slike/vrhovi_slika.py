@@ -1,6 +1,6 @@
 """Pravi knowledge/slike/vrhovi.png (slika uz knowledge/vrhovi.md).
 
-Pokretanje iz ~/vid:  python knowledge/slike/vrhovi_slika.py
+Pokretanje iz korena repoa:  python knowledge/slike/vrhovi_slika.py
 """
 
 from pathlib import Path
@@ -9,7 +9,7 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 
-KOREN = Path(__file__).resolve().parents[2]  # ~/vid
+KOREN = Path(__file__).resolve().parents[2]  # koren repoa
 M = N = 512
 yy, xx = np.mgrid[:M, :N]
 
@@ -26,7 +26,7 @@ def podebljaj(s):
 uspravne = 128 + 60 * np.cos(2 * np.pi * 30 * xx / N)                    # (v, u) = (0, 30)
 kose = 128 + 60 * np.cos(2 * np.pi * (20 * xx / N + 100 * yy / M))      # (v, u) = (100, 20)
 
-img = cv2.imread(str(KOREN / "lab1/Zadatak 4/slika_0.png"), cv2.IMREAD_GRAYSCALE)
+img = cv2.imread(str(KOREN / "labs/lab1/Zadatak 4/slika_0.png"), cv2.IMREAD_GRAYSCALE)
 F = np.fft.fftshift(np.fft.fft2(img.astype(np.float64)))
 S = np.log1p(np.abs(F)).astype(np.float32)
 D = S - cv2.blur(S, (15, 15))
