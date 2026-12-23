@@ -14,7 +14,7 @@ Kratki, proveravani odgovori na pojedinačna pitanja iz predmeta. Svaki fajl se 
 | Standardna devijacija | [standardna_devijacija.md](standardna_devijacija.md) | σ na brojevima, pravilo 68–95–99,7 i 3σ, σ Gausovog filtra (kernel, σ√2, spektar), σ u OpenCV-u, σ šuma i kako ga zamućenje smanjuje; slika [slike/sigma.png](slike/sigma.png) |
 | Lab 1: plan učenja | [lab1_plan_ucenja.md](lab1_plan_ucenja.md) | gradivo termina 1 i 2 i predavanja, zadaci, pitanja za test |
 | Lab 1: skripta | [lab1_skripta.md](lab1_skripta.md) | kako se pravi `docs/crafted/lab1_skripta.pdf` |
-| Lab 2: objašnjenje | [lab2_objasnjenje.md](lab2_objasnjenje.md) | histogram matching, bele zvezde, Comic filter |
+| Lab 2: objašnjenje | [lab2_objasnjenje.md](lab2_objasnjenje.md) | histogram matching, bakarni novčić, bele zvezde, Comic filter |
 | Lab 3: objašnjenje | [lab3_objasnjenje.md](lab3_objasnjenje.md) | panorama: SIFT, RANSAC, homografija |
 | Lab 4: objašnjenje | [lab4_objasnjenje.md](lab4_objasnjenje.md) | praćenje automobila: YOLO, ByteTrack, smer PREMA/OD iz centra okvira, pitanja za odbranu; slika [slike/lab4_smer.png](slike/lab4_smer.png), PDF `docs/crafted/lab4_objasnjenje.pdf` |
 | Mapa repoa | [gde_je_sta.md](gde_je_sta.md) | gde je kod i kako se pokreće |
