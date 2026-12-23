@@ -10,19 +10,21 @@ Svaki zadatak je u svom folderu u `labs/lab2/`: slike iz materijala, rešenje i 
 | Fajl | Šta je |
 |---|---|
 | `Zadatak 1/zadatak1.py` | histogram matching, samo NumPy (+ primer sa slajda i mali primer za papir) |
+| `Zadatak 2/zadatak2.py` | bakarni novčić: Otsu + popunjavanje rupa + rekonstrukcija |
 | `Zadatak 3/zadatak3.py` | bele zvezde: top-hat + rekonstrukcija |
 | `Zadatak 4/zadatak4.py` | Comic filter: osnovna verzija (5 koraka) i bonus verzija (B1–B4) |
-| `Zadatak N/izlaz/` | rezultati: `z1_pregled.png`, `z3_bele_zvezde.png`, `z3_oznaceno.png`, `z4_comic_osnovni.png`, `z4_comic_bonus.png`, ... |
+| `Zadatak N/izlaz/` | rezultati: `z1_pregled.png`, `z2_bakarni.png`, `z3_bele_zvezde.png`, `z3_oznaceno.png`, `z4_comic_osnovni.png`, `z4_comic_bonus.png`, ... |
 
 Pokretanje (svaki skript je proveren na OpenCV **4.5.5** kao na labu i na 5.0.0 kod kuće, isti ispis).
 Putanje su vezane za folder skripte, pa nije bitno odakle pokrećeš:
 ```bash
 cd labs/lab2
-../../.venv/bin/python "Zadatak 1/zadatak1.py"      # isto za 3 i 4
+../../.venv/bin/python "Zadatak 1/zadatak1.py"      # isto za 2, 3 i 4
 ```
 
 **Napomene o materijalima.**
-- **Zadatak 2 je preskočen.** U folderu `Zadatak 2` je slika Lene, a ne slika sa novčićima iz teksta zadatka.
+- **Zadatak 2:** u arhivi vežbe je greškom slika Lene. Prava slika sa novčićima (`coins.png`) je na stranici
+  predmeta, 4. nedelja, „Slika za drugi zadatak”.
 - Ulazna slika za Zadatak 1 (`ulazna.png`) je **isti fajl** kao `nebo.png` iz Zadatka 3. Referentna je Saturn u sivoj.
   Algoritmu to ne smeta, radi za bilo koje dve slike.
 
@@ -153,6 +155,46 @@ lut za r = 0, 10, 20, 50, 100, 200, 255: [  0   0   0 122 208 221 255]
 - `cv2.equalizeHist` i `cv2.calcHist` **ne smeju** u algoritam (pravilo zadatka).
 - `.jfif` je običan JPEG, `cv2.imread` ga čita bez problema. Referentna slika je siva, ali je snimljena sa 3 kanala, pa i nju provuci kroz `cvtColor`.
 - Slike su različitih veličina (1254×1254 i 164×219). Zato poredimo **normalizovane** histograme (`p = n / MN`), a ne brojeve piksela.
+
+---
+
+## Zadatak 2: Bakarni novčić (prag + rekonstrukcija)
+
+### Šta se traži
+Na slici je 8 novčića, 7 srebrnih i 1 bakarni. Izlaz je maska u kojoj je beo samo bakarni.
+
+### Koraci i brojke (ispis skripte)
+
+| Korak | Šta radi | Rezultat |
+|---|---|---|
+| 1. Otsu prag, `THRESH_BINARY_INV` | novčići su tamniji od pozadine, pa INV daje novčić = 255 | prag 184, 43 objekta: novčići sa rupama i tačkice šuma |
+| 2. zatvaranje 5×5, popunjavanje rupa, otvaranje 9×9 | rupe od odsjaja nestanu, tačkice takođe | **maska**: tačno 8 punih novčića |
+| 3. LAB kanal a* > 8 | crvenkasti pikseli | **marker**: 6371 px, svi u bakarnom |
+| 4. rekonstrukcija markera po masci | marker se širi do ivice svog novčića | **rezultat**: 1 novčić, 92×98 px, 6976 px |
+
+### Zašto rekonstrukcija, a ne samo prag po boji?
+Marker ne pokriva ceo novčić: 6371 od 6976 piksela, jer odsjaj i tamna ivica nisu crvenkasti. Zato boja samo kaže
+**koji** je novčić, a oblik daje maska. Dovoljan je i jedan pogođen piksel. Srebrni nemaju marker, pa nestanu.
+
+### Kako rade rupe
+`popuni_rupe` je opet rekonstrukcija: marker je okvir slike, a maska je pozadina. Do prave pozadine se stiže sa ivice
+slike, a do rupe u novčiću ne, jer je zatvorena. Sve do čega se nije stiglo je novčić. Za razliku od velikog
+zatvaranja, ovo popuni rupu bilo koje veličine i ne može da spoji dva bliska novčića. Malo zatvaranje pre toga samo
+zakrpi prekide na ivici.
+
+### Zašto LAB, kanal a*
+a* je osa zeleno–crveno i odvojena je od svetline. Srednja vrednost u bakarnom je oko 13, a u srebrnim oko 0. Prag nije
+osetljiv: za svaku proverenu vrednost od 5 do 20 rezultat je isti piksel u piksel. Za 4 prođe i jedan srebrni, a za 25 marker je prazan.
+
+### Šta je dodato (za bonus poene)
+- prag se bira sam (Otsu), a ne ručno;
+- rupe se popunjavaju rekonstrukcijom, a ne velikim zatvaranjem;
+- marker se nalazi po boji u LAB prostoru, pa radi gde god da je novčić na slici.
+
+### Pitanja koja asistent može da postavi
+- **Šta je maska, a šta marker?** Maska su svi puni novčići i granica do koje sme da se širi. Marker su crvenkasti pikseli od kojih širenje kreće.
+- **Zašto `THRESH_BINARY_INV`?** Pozadina je bela, a objekat treba da bude 255.
+- **Kada bi ovo palo?** Kad bi se bakarni i srebrni novčić dodirivali: u masci bi bili jedan objekat, pa bi rekonstrukcija uzela oba.
 
 ---
 
