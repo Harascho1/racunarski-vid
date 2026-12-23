@@ -6,7 +6,7 @@ Putanje u tabeli su iz `labs/lab3/`.
 | Fajl | Šta je |
 |---|---|
 | `Zadatak 1/zadatak1.py` | rešenje: 3 slike → panorama |
-| `Zadatak 1/slika1.png` … `slika3.png` | ulaz, s leva na desno |
+| `Zadatak 1/slika1.jpg` … `slika3.jpg` | ulaz, s leva na desno |
 | `Zadatak 1/izlaz/panorama.png` | **rezultat zadatka** (osnovno spajanje) |
 | `Zadatak 1/izlaz/panorama_glatko.png` | isto, ali bez vidljivih šavova (feathering) |
 | `Zadatak 1/izlaz/parovi_1_2.png`, `parovi_3_2.png` | parovi fičera: zeleno = RANSAC ih zadržao, crveno = lažni |
@@ -17,8 +17,7 @@ cd labs/lab3
 ../../.venv/bin/python "Zadatak 1/zadatak1.py"
 ```
 
-**Napomena o ulaznim slikama.** `slika1–3.png` su isečene iz screenshota stranice zadatka (376×281 px), jer
-originali nisu bili skinuti. Kad skineš prave slike, sačuvaj ih pod istim imenima preko ovih.
+**Ulazne slike** su originali sa stranice predmeta (`1.JPG`, `2.JPG`, `3.JPG`), 501×375 px.
 
 Svi brojevi ispod su sa ovih slika, za par slika1 → slika2.
 
@@ -52,7 +51,7 @@ kp, des = sift.detectAndCompute(siva, None)
   Deskriptor ostaje skoro isti i kad je ista tačka na drugoj slici malo veća, zarotirana ili svetlija,
   pa se tačke mogu porediti između slika.
 - `None` je maska: traži tačke po celoj slici.
-- Ovde: 1167, 948 i 826 tačaka.
+- Ovde: 1743, 1322 i 1280 tačaka.
 
 Parametri `SIFT_create` su ostali podrazumevani, jer tačaka ima i više nego dovoljno:
 
@@ -87,15 +86,15 @@ dobri = [m for m, n in parovi if m.distance < LOWE_ODNOS * n.distance]
 
 | `LOWE_ODNOS` | parova | RANSAC zadržao | udeo pravih |
 |---|---|---|---|
-| 0.5 | 202 | 200 | 99% |
-| 0.6 | 239 | 226 | 95% |
-| 0.7 | 262 | 239 | 91% |
-| **0.75** | **282** | **247** | **88%** |
-| 0.8 | 313 | 251 | 80% |
-| 0.9 | 505 | 266 | 53% |
-| bez testa | 1167 | 276 | 24% |
+| 0.5 | 279 | 268 | 96% |
+| 0.6 | 318 | 298 | 94% |
+| 0.7 | 359 | 315 | 88% |
+| **0.75** | **399** | **330** | **83%** |
+| 0.8 | 438 | 343 | 78% |
+| 0.9 | 652 | 359 | 55% |
+| bez testa | 1743 | 379 | 22% |
 
-Manji odnos daje manje parova, ali tačnijih. Bez testa je 76% parova lažno: RANSAC i tada nađe dobru H,
+Manji odnos daje manje parova, ali tačnijih. Bez testa je 78% parova lažno: RANSAC i tada nađe dobru H,
 ali mu treba mnogo više pokušaja. 0.75 je uobičajen izbor (Lowe u svom radu predlaže 0.8).
 
 ---
@@ -122,13 +121,13 @@ Vraća H i masku: 1 = pravi par, 0 = lažni.
 
 **Broj ponavljanja** OpenCV računa sam, kao na slajdu „Adaptivno određivanje broja koraka“:
 `N = log(1 − p) / log(1 − (1 − e)^s)`, gde je s = 4 (4 para), p = 0.995 (podrazumevani `confidence`),
-a e je udeo lažnih parova. Ovde je e = 0.12, pa je N = **6**. Da je e = 0.5, bilo bi N = 83.
+a e je udeo lažnih parova. Ovde je e = 0.17, pa je N = **9**. Da je e = 0.5, bilo bi N = 83.
 Gornja granica je `maxIters = 2000`.
 
 **`RANSAC_PRAG = 5.0`** (px): koliko par sme da promaši da bi se računao kao pravi.
-- Pravi parovi ovde promašuju za 0.17 px (medijana), najviše 2.2 px. Lažni promašuju za oko 140 px.
-- Zato je svaki prag između 2 i 10 praktično isti (245–248 pravih parova).
-- Prevelik prag (20, 50) počne da prima i loše parove, pa se H pokvari (sa 50 px uglovi slike odu i do 48 px).
+- Pravi parovi ovde promašuju za 0.15 px (medijana), najviše 3.4 px. Lažni promašuju za oko 144 px (medijana), najmanje 12 px.
+- Zato je broj pravih parova skoro isti za svaki prag između 2 i 10 (328–330).
+- Prevelik prag (20, 50) počne da prima i loše parove, pa se H pokvari (sa 20 px uglovi slike odu za 54 px, a sa 50 px za 192 px).
 - Premali prag (0.5) odbaci i dobre parove, jer tačke nikad nisu savršeno precizne.
 - OpenCV dokumentacija preporučuje 1–10 px.
 
@@ -137,25 +136,25 @@ Ako je parova malo, slike se verovatno ne preklapaju, pa program staje sa jasnom
 
 Dobijena H za slika1 → slika2:
 ```
-[[ 1.067   -0.011  -230.36 ]
- [ 0.038    1.063   -32.47 ]
+[[ 1.095   -0.010  -315.79 ]
+ [ 0.047    1.082   -47.70 ]
  [ 0.0002   0.        1.   ]]
 ```
-- `-230.36`, `-32.47`: leva slika pada oko 230 px levo i 32 px iznad srednje (pomeraj).
-- `1.067`, `1.063` na dijagonali: malo uvećanje.
+- `-315.79`, `-47.70`: leva slika pada oko 316 px levo i 48 px iznad srednje (pomeraj).
+- `1.095`, `1.082` na dijagonali: malo uvećanje.
 - `0.0002` u donjem redu je **perspektiva**: w' raste sa x, pa se desni deo slike smanjuje. Zato je leva ivica
-  preslikane slike visoka 297 px, a desna 277 px (slika postane trapez). Bez donjeg reda bi to bila afina transformacija.
+  preslikane slike visoka 403 px, a desna 367 px (slika postane trapez). Bez donjeg reda bi to bila afina transformacija.
 
 ---
 
 ## Korak 4: platno i `warpPerspective` (`platno`, `preslikaj`)
 
-Srednja slika ima H = I (jedinična matrica), tj. ostaje gde jeste. Leva bi posle H imala x od −230, a to je van slike. Zato:
+Srednja slika ima H = I (jedinična matrica), tj. ostaje gde jeste. Leva bi posle H imala x od −317, a to je van slike. Zato:
 
 1. `platno`: 4 ugla svake slike se preslikaju sa njenom H (`cv2.perspectiveTransform`), pa se nađu
    najmanji i najveći x i y svih uglova.
 2. **T** je pomeraj `[[1, 0, −x_min], [0, 1, −y_min], [0, 0, 1]]`: pomeri sve tako da najgornji levi ugao dođe na (0, 0).
-3. Veličina platna je `(x_max − x_min, y_max − y_min)` = 864×341.
+3. Veličina platna je `(x_max − x_min, y_max − y_min)` = 1160×459.
 
 ```python
 cv2.warpPerspective(img, T @ H, velicina)
@@ -168,7 +167,7 @@ cv2.warpPerspective(img, T @ H, velicina)
 **Maska** kaže gde na platnu postoji koja slika: ista transformacija bele slike, ali sa `INTER_NEAREST`,
 da maska ostane čisto 0/255. Posle toga `erode` sa 5×5 skupi masku za 2 px sa svake strane. Razlozi:
 - na samoj ivici interpolacija meša sliku sa crnom pozadinom, pa nastane tamna linija;
-- ulazne slike imaju svetao okvir od 1 px (kolona 0 ima srednju vrednost 179, a kolone 1–3 oko 135).
+- ulazne slike imaju svetao okvir od 1 px (kod leve slike kolona 0 ima srednju vrednost 185, a kolone 1–3 oko 131).
   U primeru rezultata sa sajta se to vidi kao bele linije na šavovima.
 
 ---
@@ -198,7 +197,7 @@ panorama = Σ w_i · slika_i / Σ w_i
   (3 → 2 → 1) i jako bi se razvukla, kao u primeru sa sajta.
 - **`crtaj_parove`**: `drawMatches` se pozove dva puta. Prvo nacrta lažne parove crveno, pa preko njih
   (`DRAW_OVER_OUTIMG`) prave zeleno. `NOT_DRAW_SINGLE_POINTS` znači da ne crta tačke bez para.
-- Rezultat se malo razlikuje od pokretanja do pokretanja (npr. 247 ili 248 pravih parova), jer RANSAC bira parove nasumično.
+- Rezultat se malo razlikuje od pokretanja do pokretanja (npr. za par više ili manje pravih parova), jer RANSAC bira parove nasumično.
 
 ## Svi parametri na jednom mestu
 

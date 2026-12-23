@@ -19,7 +19,7 @@ Zašto srednja, a ne leva slika kao referentna?
   Sa levom kao referentnom desna slika ide kroz dve homografije (3 -> 2 -> 1) i jako se razvuče
   (kao u primeru rezultata sa sajta). Sa srednjom su obe krajnje slike samo jedan korak daleko.
 
-Pokretanje:  python zadatak1.py   (slike slika1.png, slika2.png, slika3.png su pored skripte, s leva na desno)
+Pokretanje:  python zadatak1.py   (slike slika1.jpg, slika2.jpg, slika3.jpg su pored skripte, s leva na desno)
 """
 
 from pathlib import Path
@@ -32,7 +32,7 @@ ULAZ = Path(__file__).resolve().parent
 IZLAZ = ULAZ / "izlaz"
 IZLAZ.mkdir(exist_ok=True)
 
-SLIKE = ["slika1.png", "slika2.png", "slika3.png"]  # leva, srednja, desna
+SLIKE = ["slika1.jpg", "slika2.jpg", "slika3.jpg"]  # leva, srednja, desna
 LOWE_ODNOS = 0.75  # Loweov test: najbliži sused mora biti < 0.75 * drugi najbliži
 RANSAC_PRAG = 5.0  # u pikselima: par je „pravi“ (inlier) ako se posle H promaši za manje od 5 px
 MIN_PAROVA = 10  # manje od ovoga: slike se ne preklapaju dovoljno
