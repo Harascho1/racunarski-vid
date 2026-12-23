@@ -34,8 +34,11 @@ odeljcima na dnu.
 - `labs/lab1/primeri/`: naši primeri sa predavanja i računskih, za pripremu Lab 1.
 - `labs/lab1/skripta_izvor/`: izvor za `docs/crafted/lab1_skripta.pdf`
   ([lab1_skripta.md](lab1_skripta.md)).
-- `examples/`: kod podeljen na vežbama (`Filtering.py`, `HistMorf/`, `Morfoloske/`).
+- `examples/`: kod podeljen na vežbama (`Filtering.py`, `HistMorf/`, `Morfoloske/`, `YOLO/`). Uz
+  `YOLO/crowd_tracking.py` idu snimci i model iz `crowd_tracking.zip` sa stranice predmeta; nisu u
+  gitu jer su veliki (52 MB).
 - `knowledge/slike/*.py`: skripte koje prave slike za beleške.
+- `tools/md_u_pdf.py`: pravi PDF od beleške, `knowledge/ime.md` → `docs/crafted/ime.pdf`.
 
 Folderi `ispiti/` i `projekat/` se prave kad zatrebaju.
 
@@ -45,6 +48,12 @@ Python okruženje je `.venv/` u korenu (nije u gitu). Na labu je OpenCV 4.5.5. I
 
 ```bash
 .venv/bin/python "labs/lab1/Zadatak 1/zadatak1.py"   # isto za ostale vežbe i zadatke
+```
+
+Lab 4 traži još `ultralytics` i `lap` u `.venv/`. PDF od beleške (treba `uv` i Chrome):
+
+```bash
+uv run tools/md_u_pdf.py knowledge/lab4_objasnjenje.md
 ```
 
 Rešenja nalaze svoje slike sama, bez obzira na to odakle se pokreću. Kod iz `examples/HistMorf/` i
