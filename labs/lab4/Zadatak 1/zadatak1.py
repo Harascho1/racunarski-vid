@@ -1,15 +1,3 @@
-"""Lab 4: praćenje automobila i smer kretanja (PREMA kameri / OD kamere).
-
-1. YOLO na svakom frejmu nađe automobile, a ByteTrack im dodeli stalan ID (kao na računskim vežbama).
-2. Za svaki ID pamtimo visinu centra okvira (y) u poslednjih PROZOR frejmova.
-3. Kroz te tačke provučemo pravu. Kamera gleda niz ulicu odozgo, pa važi:
-       y raste (auto ide naniže po slici)  -> PREMA kameri
-       y opada (auto ide naviše po slici)  -> OD kamere
-       y se skoro ne menja                 -> STOJI (npr. parkiran)
-
-Pokretanje:  python zadatak1.py                 (prozor + snimak u izlaz/, q prekida)
-             python zadatak1.py --bez-prozora   (samo snimak)
-"""
 import sys
 from collections import Counter, defaultdict, deque
 from pathlib import Path
@@ -35,7 +23,6 @@ BOJE = {"PREMA": (0, 200, 0), "OD": (0, 0, 255), "STOJI": (170, 170, 170), None:
 
 
 def odredi_smer(istorija):
-    """istorija: niz (frejm, y centra, visina okvira). Vraća "PREMA", "OD", "STOJI" ili None."""
     if len(istorija) < MIN_TACAKA:
         return None
     t, y, visina = np.array(istorija, dtype=float).T
