@@ -150,6 +150,9 @@
 - Rešenje zadatka je `labs/labN/Zadatak K/zadatakK.py`, pored ulaznih slika, a rezultati su u
   `izlaz/` u istom folderu. Objašnjenje vežbe je `knowledge/labN_objasnjenje.md`.
 - Kod mora da radi na OpenCV 4.5.5 (verzija na labu).
+- Za pisanje i izmenu koda koristi se skill `ponytail` (`.claude/skills/ponytail/`): najmanje koda koje
+  u potpunosti rešava zadatak. Kad se razlikuje od pravila u ovom fajlu, važe pravila odavde (npr.
+  rešenja u `labs/` nemaju test fajl).
 
 Primer odgovora na pojmovno pitanje:
 
