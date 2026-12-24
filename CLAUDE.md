@@ -151,8 +151,10 @@
   `izlaz/` u istom folderu. Objašnjenje vežbe je `knowledge/labN_objasnjenje.md`.
 - Kod mora da radi na OpenCV 4.5.5 (verzija na labu).
 - Za pisanje i izmenu koda koristi se skill `ponytail` (`.claude/skills/ponytail/`): najmanje koda koje
-  u potpunosti rešava zadatak. Kad se razlikuje od pravila u ovom fajlu, važe pravila odavde (npr.
-  rešenja u `labs/` nemaju test fajl).
+  u potpunosti rešava zadatak. Cilj je da se kod lako razume: kad je kraće rešenje teže za čitanje,
+  piše se jasnije. Kad se razlikuje od pravila u ovom fajlu, važe pravila odavde (npr. rešenja u
+  `labs/` nemaju test fajl).
+- `ponytail` skraćuje samo kod. Objašnjenje koda i `knowledge/labN_objasnjenje.md` ostaju detaljni.
 
 Primer odgovora na pojmovno pitanje:
 
