@@ -9,9 +9,8 @@ Putanje u tabeli su iz `labs/lab3/`.
 | `Zadatak 1/slika1.jpg` … `slika3.jpg` | ulaz, s leva na desno |
 | `Zadatak 1/izlaz/panorama.png` | **rezultat zadatka** (osnovno spajanje) |
 | `Zadatak 1/izlaz/panorama_glatko.png` | isto, ali bez vidljivih šavova (feathering) |
-| `Zadatak 1/izlaz/parovi_1_2.png`, `parovi_3_2.png` | parovi fičera: zeleno = RANSAC ih zadržao, crveno = lažni |
 
-Pokretanje (proveren na OpenCV 4.5.5 i 5.0.0):
+Pokretanje (proveren na OpenCV 4.5.5 i 5.1.0):
 ```bash
 cd labs/lab3
 ../../.venv/bin/python "Zadatak 1/zadatak1.py"
@@ -36,13 +35,15 @@ H ima 8 nepoznatih (h33 = 1), a svaki par tačaka daje 2 jednačine, pa su dovol
 Program zato radi tri stvari: nađe parove istih tačaka na dve slike, iz njih izračuna H i preslika sliku sa H.
 To uradi dva puta: leva → srednja i desna → srednja.
 
+Koraci 1–3 su u jednoj funkciji, `homografija(img_a, img_b)`, koja vrati H iz slike a u sliku b.
+
 ---
 
-## Korak 1: SIFT fičeri (`sift_ficeri`)
+## Korak 1: SIFT fičeri
 
 ```python
 sift = cv2.SIFT_create()
-kp, des = sift.detectAndCompute(siva, None)
+kp_a, des_a = sift.detectAndCompute(cv2.cvtColor(img_a, cv2.COLOR_BGR2GRAY), None)   # isto i za sliku b
 ```
 
 - Radi na **sivoj** slici.
@@ -65,12 +66,13 @@ Parametri `SIFT_create` su ostali podrazumevani, jer tačaka ima i više nego do
 
 ---
 
-## Korak 2: uparivanje (`upari`)
+## Korak 2: uparivanje
 
 ```python
-bf = cv2.BFMatcher(cv2.NORM_L2)
-parovi = bf.knnMatch(des_a, des_b, k=2)
-dobri = [m for m, n in parovi if m.distance < LOWE_ODNOS * n.distance]
+parovi = []
+for prvi, drugi in cv2.BFMatcher(cv2.NORM_L2).knnMatch(des_a, des_b, k=2):
+    if prvi.distance < LOWE_ODNOS * drugi.distance:
+        parovi.append(prvi)
 ```
 
 - **`BFMatcher`** (brute force) poredi svaki deskriptor leve slike sa svim deskriptorima srednje.
@@ -99,15 +101,13 @@ ali mu treba mnogo više pokušaja. 0.75 je uobičajen izbor (Lowe u svom radu p
 
 ---
 
-## Korak 3: homografija RANSAC-om (`homografija`)
+## Korak 3: homografija RANSAC-om
 
 ```python
-src = koordinate parova u levoj slici     # kp_a[m.queryIdx].pt
-dst = koordinate istih parova u srednjoj  # kp_b[m.trainIdx].pt
-H, maska = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_PRAG)
+src = np.float32([kp_a[p.queryIdx].pt for p in parovi])   # tačke parova u levoj slici
+dst = np.float32([kp_b[p.trainIdx].pt for p in parovi])   # iste tačke u srednjoj
+H, pravi = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_PRAG)
 ```
-
-`reshape(-1, 1, 2)` je tu samo zato što OpenCV očekuje tačke u obliku N×1×2.
 
 Šta `findHomography` radi unutra (algoritam sa slajda):
 1. nasumično izabere **4 para**;
@@ -117,7 +117,7 @@ H, maska = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_PRAG)
 4. ponavlja korake 1–3 i pamti H sa najviše saglasnih parova;
 5. na kraju ponovo izračuna H iz **svih** saglasnih parova, ne samo iz 4, pa je H tačnija.
 
-Vraća H i masku: 1 = pravi par, 0 = lažni.
+Vraća H i masku `pravi`: 1 = pravi par, 0 = lažni. Zato je `pravi.sum()` broj zadržanih parova.
 
 **Broj ponavljanja** OpenCV računa sam, kao na slajdu „Adaptivno određivanje broja koraka“:
 `N = log(1 − p) / log(1 − (1 − e)^s)`, gde je s = 4 (4 para), p = 0.995 (podrazumevani `confidence`),
@@ -147,11 +147,11 @@ Dobijena H za slika1 → slika2:
 
 ---
 
-## Korak 4: platno i `warpPerspective` (`platno`, `preslikaj`)
+## Korak 4: platno i `warpPerspective`
 
 Srednja slika ima H = I (jedinična matrica), tj. ostaje gde jeste. Leva bi posle H imala x od −317, a to je van slike. Zato:
 
-1. `platno`: 4 ugla svake slike se preslikaju sa njenom H (`cv2.perspectiveTransform`), pa se nađu
+1. Funkcija `platno`: 4 ugla svake slike se preslikaju sa njenom H (`cv2.perspectiveTransform`), pa se nađu
    najmanji i najveći x i y svih uglova.
 2. **T** je pomeraj `[[1, 0, −x_min], [0, 1, −y_min], [0, 0, 1]]`: pomeri sve tako da najgornji levi ugao dođe na (0, 0).
 3. Veličina platna je `(x_max − x_min, y_max − y_min)` = 1160×459.
@@ -174,15 +174,21 @@ da maska ostane čisto 0/255. Posle toga `erode` sa 5×5 skupi masku za 2 px sa 
 
 ## Korak 5: spajanje
 
-**Osnovno** (`spoji_osnovno`, redosled `[0, 2, 1]`): pikseli svake slike se kopiraju na platno po njenoj maski,
+Oba spajanja se rade u istoj petlji, slika po slika, redom `[leva, desna, srednja]`.
+
+**Osnovno** (`panorama.png`): pikseli svake slike se kopiraju na platno po njenoj maski,
 pa slika koja dolazi kasnije prepiše prethodnu. Srednja ide poslednja, jer nije izobličena. Šav se vidi,
 jer slike nemaju istu ekspoziciju (nebo nije svuda iste plave).
 
-**Glatko** (`spoji_glatko`, feathering):
+**Glatko** (`panorama_glatko.png`, feathering): `panorama = Σ w_i · slika_i / Σ w_i`
 ```python
-w = cv2.distanceTransform(maska, cv2.DIST_L2, 3)     # težina
-panorama = Σ w_i · slika_i / Σ w_i
+tezina = cv2.distanceTransform(maska, cv2.DIST_L2, 3)[:, :, None]
+suma += tezina * preslikana                                    # Σ w_i · slika_i
+tezine += tezina                                               # Σ w_i
+# posle petlje:
+glatko = (suma / np.maximum(tezine, 1e-9) + 0.5).astype(np.uint8)
 ```
+- `[:, :, None]` dodaje treću dimenziju, pa ista težina množi sva tri kanala boje.
 - `distanceTransform` za svaki piksel unutar slike da udaljenost do njene najbliže ivice.
   `DIST_L2` je euklidska daljina, a `3` je maska 3×3 (približan, brži račun).
 - Na preklopu je svaki piksel ponderisana sredina dve slike. Što je piksel bliži ivici leve slike, to je težina
@@ -193,10 +199,8 @@ panorama = Σ w_i · slika_i / Σ w_i
 
 ## Ostalo u kodu
 
-- **`REF = 1`**: srednja slika je referentna. Sa levom kao referentnom desna bi išla kroz dve homografije
+- **Srednja slika je referentna**, pa je njena H `np.eye(3)`. Sa levom kao referentnom desna bi išla kroz dve homografije
   (3 → 2 → 1) i jako bi se razvukla, kao u primeru sa sajta.
-- **`crtaj_parove`**: `drawMatches` se pozove dva puta. Prvo nacrta lažne parove crveno, pa preko njih
-  (`DRAW_OVER_OUTIMG`) prave zeleno. `NOT_DRAW_SINGLE_POINTS` znači da ne crta tačke bez para.
 - Rezultat se malo razlikuje od pokretanja do pokretanja (npr. za par više ili manje pravih parova), jer RANSAC bira parove nasumično.
 
 ## Svi parametri na jednom mestu
@@ -206,7 +210,6 @@ panorama = Σ w_i · slika_i / Σ w_i
 | `LOWE_ODNOS` | 0.75 | izbacuje dvosmislene parove | više parova, više lažnih | manje parova, tačniji |
 | `RANSAC_PRAG` | 5.0 px | dozvoljena greška para za inlier | primi i loše parove, H se pokvari | odbaci i dobre parove |
 | `MIN_PAROVA` | 10 | zaštita: premalo parova = slike se ne preklapaju | odbija slike sa malim preklopom | prihvati i nepouzdanu H |
-| `REF` | 1 | koja slika ostaje neizobličena | 2 = desna referentna | 0 = leva referentna (kao na sajtu) |
 | erode 5×5 | 2 px | skida ivicu slike (crni/svetli rub) | gubi se više slike | ostaju linije na šavovima |
 | `NORM_L2` | | daljina za SIFT deskriptore | | |
 | `k=2` | | 2 najbliža, potrebna za Loweov test | | |
