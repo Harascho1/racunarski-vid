@@ -227,7 +227,7 @@ pa dve maske zajedno pokrivaju ceo spektar i zbir NP i VP slike vraća original.
 Ovde je bool maska u redu jer je koristi NumPy, a ne OpenCV.
 
 Notch maska iz Lab 1, Zadatak 4 (`labs/lab1/Zadatak 4/zadatak4.py`) je isti princip, samo što su „ugašene“ tačkice
-na vrhovima periodičnog šuma, a ne krug: `F_filt[maska] = 0`.
+na vrhovima periodičnog šuma, a ne krug: `F[maska] = 0`.
 
 ## 8. Zamke, pokazane kodom
 

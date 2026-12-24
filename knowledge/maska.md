@@ -126,13 +126,13 @@ NP maska i VP maska zajedno pokrivaju ceo spektar, pa je **NP slika + VP slika =
 ### Lab 1, Zadatak 4: maska je srce rešenja
 
 Zadatak kaže: nađi svetle tačke u amplitudi spektra i postavi ih na 0. Taj spisak tačaka **je maska**,
-i to napravljena tačno alatima iz 3. termina (`labs/lab1/Zadatak 4/zadatak4.py`, redovi 46–57):
+i to napravljena tačno alatima iz 3. termina (`labs/lab1/Zadatak 4/zadatak4.py`, redovi 25–33):
 
 ```python
 D = S - cv2.blur(S, (15, 15))                       # koliko je tačka svetlija od okoline
 vrhovi = (D > PRAG) & (rastojanje > R_CENTAR)       # 1) pragovanje  2) AND dve maske
 maska = cv2.dilate(vrhovi.astype(np.uint8), jezgro) > 0   # 3) dilatacija proširi masku
-F_filt[maska] = 0                                   # 4) maska bira frekvencije koje se brišu
+F[maska] = 0                                        # 4) maska bira frekvencije koje se brišu
 ```
 
 | Korak | Maska | Zašto | Provereno na svih 5 slika |
@@ -141,7 +141,7 @@ F_filt[maska] = 0                                   # 4) maska bira frekvencije 
 | `rastojanje > 6` | sve osim malog kruga u centru | centar je sama slika; jedna od 5 tačaka je `F(0,0)` | ostanu **4** (2 para) |
 | AND te dve | vrhovi šuma, bez centra | | da se ugasi i centar, prosečna osvetljenost padne sa **124 na 0** |
 | Dilatacija (elipsa 5×5) | svaka tačka postane mrlja od 17 px | energija sinusoide se razlije i na susedne frekvencije | **68 px**, samo 0,026% spektra; bez dilatacije rezultat odstupa i do **18 nivoa sive** (slika_1) |
-| `F_filt[maska] = 0` | | ovo je **notch filter** | |
+| `F[maska] = 0` | | ovo je **notch filter** | |
 
 Dve stvari koje vredi znati ako te pitaju:
 
@@ -149,7 +149,7 @@ Dve stvari koje vredi znati ako te pitaju:
   Isto je: `F[maska] = 0` je isto što i `F * ~maska`, pa je spektar notch filtra `H = 1 − maska`.
 - `vrhovi.astype(np.uint8)` pre `cv2.dilate` **nije ukras**: `cv2.dilate` ne prima bool niz ni na 4.5.5
   (`Expected Ptr<cv::UMat> for argument 'src'`) ni na 5.0.0 (`not implemented`). Posle `> 0` maska je opet bool,
-  što je u redu jer je koristi NumPy (`F_filt[maska]`), a ne OpenCV.
+  što je u redu jer je koristi NumPy (`F[maska]`), a ne OpenCV.
 
 ## Za razlikovanje: maska ≠ kernel
 

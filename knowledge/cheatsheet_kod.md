@@ -75,7 +75,7 @@ plt.show()
 | `cv2.dilate(m, np.ones((3, 3), np.uint8))`, `cv2.erode(...)` | `m` uint8 |
 | `cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))` | „krug“ 5×5 za `dilate` |
 | `cv2.add`, `cv2.subtract`, `cv2.absdiff` | zasićuju: `subtract(10, 20)` = 0, `absdiff(10, 20)` = 10 |
-| `cv2.normalize(x, np.zeros_like(x), 0, 255, cv2.NORM_MINMAX).astype(np.uint8)` | razvuče vrednosti na 0–255. Umesto `np.zeros_like(x)` radi i `None` |
+| `cv2.normalize(x, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)` | razvuče vrednosti na 0–255. **Ne** `np.zeros_like(x)` umesto `None`: na OpenCV 4.5.5 (lab) pada kad je `x` rezultat `ifft2` („Layout of the output array dst is incompatible“) |
 | `cv2.equalizeHist(siva_uint8)` | razvuče histogram, samo za prikaz |
 
 ## 4. FFT recepti (Lab 1, Zadaci 2–4)
@@ -111,7 +111,7 @@ visoke = np.real(np.fft.ifft2(np.fft.ifftshift(F * ~krug))) # idealni VP: ivice
 
 | Zadatak | Srž | Kratko rešenje / puno rešenje |
 |---|---|---|
-| Z1 šum | slika 1 (Gausov šum): `GaussianBlur(9×9, σ=2)`. Slika 2 (so i biber): `medianBlur(5)`. Slika 3: medijan 5 → 9 → 15. Bonus: NL-means | `skripta_izvor/kod/zadatak1.py` / `Zadatak 1/zadatak1.py` |
+| Z1 šum | slika 1 (Gausov šum): `GaussianBlur(9×9, σ=2)`. Slika 2 (so i biber): `medianBlur(5)`. Slika 3: kratko rešenje medijan 5 → 9 → 15, puno rešenje medijan 5 pa krpljenje mrlja medijanom 51. Bonus: NL-means (samo u kratkom i u `zadatak1_staro.py`) | `skripta_izvor/kod/zadatak1.py` / `Zadatak 1/zadatak1.py` |
 | Z2 Gaus u frekv. | `kernel = g @ g.T`, `real(ifft2(fft2(img, s) * fft2(kernel, s)))`, pa isecanje | `skripta_izvor/kod/zadatak2.py` / `Zadatak 2/zadatak2.py` |
 | Z3 zamena A i faze | `F_novo = faza * np.exp(1j * A)`, `rez = np.abs(np.fft.ifft2(F_novo))`, pa normalizuj | `skripta_izvor/kod/zadatak3.py` / `Zadatak 3/zadatak3.py` |
 | Z4 periodični šum | `D = S − blur(S, 15)`, `vrhovi = (D > 2.2) & (r > 6)`, dilate, `F[maska] = 0`, `real(ifft2(ifftshift))` | `skripta_izvor/kod/zadatak4.py` / `Zadatak 4/zadatak4.py`, objašnjenje u [vrhovi.md](vrhovi.md) |
