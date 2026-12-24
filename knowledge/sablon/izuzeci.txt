@@ -3,3 +3,6 @@
 # Izuzetak važi tek kad ga Luka prihvati. Primer:
 #   # podeljeno na vežbama, ne menja se
 #   examples/projekat/README.md
+
+# skill sa github.com/DietrichGebert/ponytail (v5.4.0); Claude Code ga traži na ovom mestu
+.claude/skills/ponytail/
