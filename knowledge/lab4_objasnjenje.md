@@ -96,7 +96,7 @@ def odredi_smer(istorija):                       # (frejm, y centra, visina okvi
     t, y, visina = np.array(istorija, dtype=float).T
     nagib = np.polyfit(t, y, 1)[0]               # pikseli po frejmu
     pomeraj = nagib * PROZOR / visina.mean()     # PROZOR = 24 frejma = 1 s
-    if pomeraj > PRAG:                           # PRAG = 0.08
+    if pomeraj > PRAG:                           # PRAG = 0.16
         return "PREMA"
     if pomeraj < -PRAG:
         return "OD"
@@ -108,7 +108,7 @@ kroz sve tačke u prozoru, pa jedan loš okvir ne promeni odluku. `[0]` je nagib
 
 **Zašto deljenje visinom okvira?** Dalek auto se pomeri samo nekoliko piksela, a bliski desetine. Podeljeno visinom,
 pitanje postaje „za koji deo svoje visine se pomerio”, pa isti prag važi za oba. Primer: nagib 0,5 px po frejmu i
-visina 40 px daju 0,5 · 24 / 40 = 0,3. To je više od 0,08, pa je `PREMA`.
+visina 40 px daju 0,5 · 24 / 40 = 0,3. To je više od 0,16, pa je `PREMA`.
 
 **Zašto `STOJI`?** Zadatak traži samo dve oznake, ali na snimku ima i parkiranih automobila. Oni nemaju smer, pa bi
 `PREMA` ili `OD` na njima bilo netačno. Ako asistent traži samo dve oznake, dovoljno je da se za `STOJI` ne crta ništa.
@@ -122,10 +122,10 @@ Mereno na celom snimku, istim algoritmom:
 
 | Šta pratimo | tačnih oznaka | oznaka sa suprotnim smerom |
 |---|---|---|
-| **y centra** | **98,7%** | **0** |
-| gornja ivica y1 | 97,9% | 14 |
-| donja ivica y2 | 95,5% | 24 |
-| visina okvira | 71,0% | 438 |
+| **y centra** | **96,4%** | **0** |
+| gornja ivica y1 | 94,4% | 7 |
+| donja ivica y2 | 94,0% | 18 |
+| visina okvira | 44,5% | 386 |
 
 Donja ivica greši na dnu slike: tamo ostaje zalepljena za y = 719 iako se auto kreće. Centar se i tada pomera, jer se
 pomera gornja ivica.
@@ -139,7 +139,7 @@ snimku, pa na drugom rezultat može biti slabiji. Brojeve daje `knowledge/slike/
 | Parametar | Manji | Veći |
 |---|---|---|
 | `PROZOR` (24) | brže reaguje, više greši zbog podrhtavanja | mirnije, ali kasni kad auto promeni kretanje |
-| `PRAG` (0,08) | parkirani počnu da dobijaju smer | spori i daleki postanu `STOJI` |
+| `PRAG` (0,16) | parkirani počnu da dobijaju smer | spori i daleki postanu `STOJI` |
 | `MIN_TACAKA` (6) | oznaka se pojavi ranije, ali je nesigurna | auto duže nema oznaku |
 | `POUZDANOST` (0,25) | više malih automobila, ali i lažnih | ostaju samo sigurni |
 

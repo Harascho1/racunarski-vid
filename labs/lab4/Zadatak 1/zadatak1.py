@@ -28,7 +28,7 @@ POUZDANOST = 0.25
 
 PROZOR = 24          # koliko poslednjih frejmova gledamo (24 fps -> 1 sekunda)
 MIN_TACAKA = 6       # sa manje tačaka smer se još ne zna
-PRAG = 0.08          # pomeraj u prozoru, kao deo visine okvira; ispod toga auto stoji
+PRAG = 0.16          # pomeraj u prozoru, kao deo visine okvira; ispod toga auto stoji
 MAX_IZGUBLJEN = 30   # posle toliko frejmova bez detekcije brišemo istoriju
 
 BOJE = {"PREMA": (0, 200, 0), "OD": (0, 0, 255), "STOJI": (170, 170, 170), None: (255, 255, 255)}
