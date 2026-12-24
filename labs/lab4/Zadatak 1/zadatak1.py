@@ -20,16 +20,16 @@ from ultralytics import YOLO
 
 OVDE = Path(__file__).resolve().parent
 IZLAZ = OVDE / "izlaz"
-MODEL = OVDE / "yolo26s.pt"  # ako ga nema, ultralytics ga sam skine
+MODEL = OVDE / "yolo26s.pt"
 
-KLASE = [2, 5, 7]    # COCO: 2 = automobil, 5 = autobus, 7 = kamion
-SIRINA_ULAZA = 1280  # na 640 se gube mali, daleki automobili
+KLASE = [2, 5, 7]
+SIRINA_ULAZA = 1280
 POUZDANOST = 0.25
 
-PROZOR = 24          # koliko poslednjih frejmova gledamo (24 fps -> 1 sekunda)
-MIN_TACAKA = 6       # sa manje tačaka smer se još ne zna
-PRAG = 0.16          # pomeraj u prozoru, kao deo visine okvira; ispod toga auto stoji
-MAX_IZGUBLJEN = 30   # posle toliko frejmova bez detekcije brišemo istoriju
+PROZOR = 24
+MIN_TACAKA = 6
+PRAG = 0.16
+MAX_IZGUBLJEN = 30
 
 BOJE = {"PREMA": (0, 200, 0), "OD": (0, 0, 255), "STOJI": (170, 170, 170), None: (255, 255, 255)}
 
@@ -39,8 +39,8 @@ def odredi_smer(istorija):
     if len(istorija) < MIN_TACAKA:
         return None
     t, y, visina = np.array(istorija, dtype=float).T
-    nagib = np.polyfit(t, y, 1)[0]              # pikseli po frejmu
-    pomeraj = nagib * PROZOR / visina.mean()    # deljenje visinom: isti prag za bliske i daleke
+    nagib = np.polyfit(t, y, 1)[0]
+    pomeraj = nagib * PROZOR / visina.mean()
     if pomeraj > PRAG:
         return "PREMA"
     if pomeraj < -PRAG:
@@ -54,10 +54,10 @@ def nacrtaj(frejm, okvir, track_id, smer):
     cv2.rectangle(frejm, (x1, y1), (x2, y2), boja, 1 if smer in ("STOJI", None) else 2)
     if smer is None:
         return
-    velicina = float(np.clip((x2 - x1) / 150, 0.35, 0.8))  # manji auto -> manja slova
+    velicina = float(np.clip((x2 - x1) / 150, 0.35, 0.8))
     tekst = f"{smer} {track_id}" if x2 - x1 > 60 else smer
     (sirina, visina), _ = cv2.getTextSize(tekst, cv2.FONT_HERSHEY_SIMPLEX, velicina, 1)
-    x = max(0, min(x1, frejm.shape[1] - sirina - 4))  # natpis ostaje unutar slike
+    x = max(0, min(x1, frejm.shape[1] - sirina - 4))
     y = max(y1, visina + 6)
     cv2.rectangle(frejm, (x, y - visina - 6), (x + sirina + 4, y), boja, -1)
     cv2.putText(frejm, tekst, (x + 2, y - 4), cv2.FONT_HERSHEY_SIMPLEX, velicina,
@@ -77,8 +77,8 @@ def main():
     ukupno = int(ulaz.get(cv2.CAP_PROP_FRAME_COUNT))
     izlaz = cv2.VideoWriter(str(IZLAZ / "cars_smer.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), fps, velicina)
 
-    istorija = defaultdict(deque)  # ID -> (frejm, y centra, visina okvira)
-    oznake = defaultdict(Counter)  # ID -> koliko puta je dobio koju oznaku
+    istorija = defaultdict(deque)
+    oznake = defaultdict(Counter)
     br = 0
     while True:
         ok, frejm = ulaz.read()
@@ -86,7 +86,6 @@ def main():
             break
         br += 1
 
-        # persist=True: tracker pamti prethodne frejmove, pa isti auto zadržava ID
         rez = model.track(frejm, persist=True, classes=KLASE, imgsz=SIRINA_ULAZA, conf=POUZDANOST,
                           iou=0.5, tracker="bytetrack.yaml", verbose=False)[0].boxes
         if rez.id is not None:
@@ -94,7 +93,7 @@ def main():
                 y1, y2 = okvir[1], okvir[3]
                 tacke = istorija[track_id]
                 tacke.append((br, (y1 + y2) / 2, y2 - y1))
-                while tacke[0][0] <= br - PROZOR:  # izbaci tačke starije od prozora
+                while tacke[0][0] <= br - PROZOR:
                     tacke.popleft()
                 smer = odredi_smer(tacke)
                 oznake[track_id][smer] += 1
@@ -113,7 +112,7 @@ def main():
                 cv2.imshow("Lab 4: smer automobila (q = kraj)", frejm)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
-            except cv2.error:  # opencv-python-headless nema prozore
+            except cv2.error:
                 print("OpenCV je bez prozora; gledaj izlaz/cars_smer.mp4")
                 prozor = False
 
