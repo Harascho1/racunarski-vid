@@ -74,7 +74,7 @@ Vrhovi na svih 5 slika (ono što ispisuje `python zadatak4.py`) i koliko štrče
 
 „Bilo gde drugde“ znači van vrhova i van kruga od 6 px oko centra.
 
-## 3. Kako kod pronalazi vrhove (`zadatak4.py`, redovi 44–52)
+## 3. Kako kod pronalazi vrhove (`zadatak4.py`, redovi 22–28)
 
 **Problem:** ne može samo „uzmi najsvetlije tačke“, jer je i okolina centra isto toliko svetla.
 U `slika_0` vrh ima S = 14,4, a oko centra S ide od 13 do 17. Uslov `S > 14` daje **21** piksel, a samo 4 su vrhovi.
@@ -82,12 +82,11 @@ Zato se ne pita „da li je tačka svetla“, nego **„da li štrči iz svoje o
 
 | Red | Kod | Šta radi |
 |---|---|---|
-| 44 | `F = np.fft.fftshift(np.fft.fft2(img))` | spektar, sa centrom (0, 0) u sredini |
-| 45 | `S = np.log1p(np.abs(F))` | amplituda u logaritmu. Bez loga je centar (32 miliona) toliko jači da je sve ostalo crno |
-| 47 | `pozadina = cv2.blur(S, (15, 15))` | prosek 15×15 okoline: koliko je „oblak“ svetao na tom mestu |
-| 48 | `D = S - pozadina` | koliko tačka štrči iznad oblaka |
-| 51 | `rastojanje = np.hypot(...)` | koliko je tačka daleko od centra |
-| 52 | `vrhovi = (D > PRAG) & (rastojanje > R_CENTAR)` | štrči dovoljno **i** nije centar |
+| 22 | `F = np.fft.fftshift(np.fft.fft2(img))` | spektar, sa centrom (0, 0) u sredini |
+| 23 | `S = np.log1p(np.abs(F))` | amplituda u logaritmu (u kodu još `.astype(np.float32)`). Bez loga je centar (32 miliona) toliko jači da je sve ostalo crno |
+| 25 | `D = S - cv2.blur(S, (15, 15))` | `blur` je prosek 15×15 okoline (**pozadina**): koliko je „oblak“ svetao na tom mestu. `D` je koliko tačka štrči iznad njega |
+| 27 | `rastojanje = np.hypot(...)` | koliko je tačka daleko od centra |
+| 28 | `vrhovi = (D > PRAG) & (rastojanje > R_CENTAR)` | štrči dovoljno **i** nije centar |
 
 Pravi brojevi iz `slika_0`, okolina 5×5:
 
@@ -192,8 +191,8 @@ print(round(512 / np.hypot(100, 20), 2), 512 / 30)        # 5.02 17.066...  (per
 | Uklanjanje pruga brisanjem frekvencija (primer sa Šiljom) | CV02b, str. 13, „Uklanjanje pojedinih frekvencija“ (dole levo) |
 | Spektar obične slike (Lena: slika, amplituda, faza) | `docs/refs/vezbe/Рачунарски вид - други термин.pdf`, str. 8 |
 | Kod sa vežbi koji **dodaje** par vrhova | `examples/Filtering.py`, `fft_noise_addition`, redovi 18–29 (tačke u redovima 25–26) |
-| Kod koji vrhove **nalazi** | `labs/lab1/Zadatak 4/zadatak4.py`, redovi 44–52 |
-| Kod koji ih **briše** | `labs/lab1/Zadatak 4/zadatak4.py`, redovi 54–61 |
+| Kod koji vrhove **nalazi** | `labs/lab1/Zadatak 4/zadatak4.py`, redovi 22–28 |
+| Kod koji ih **briše** | `labs/lab1/Zadatak 4/zadatak4.py`, redovi 31–33 |
 | Rezultat za svih 5 slika, vrhovi zaokruženi | `labs/lab1/Zadatak 4/izlaz/z4_pregled.png` |
 
 ## Provera znanja

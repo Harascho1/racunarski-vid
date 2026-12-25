@@ -93,7 +93,7 @@ Kamera gleda niz ulicu odozgo. Zato je ono što je dalje više na slici, a ono �
 def odredi_smer(istorija):                       # (frejm, y centra, visina okvira)
     if len(istorija) < MIN_TACAKA:               # 6: premalo podataka
         return None
-    t, y, visina = np.array(istorija, dtype=float).T
+    t, y, visina = np.array(istorija).T
     nagib = np.polyfit(t, y, 1)[0]               # pikseli po frejmu
     pomeraj = nagib * PROZOR / visina.mean()     # PROZOR = 24 frejma = 1 s
     if pomeraj > PRAG:                           # PRAG = 0.16
@@ -165,4 +165,5 @@ krene od početka.
 
 **Šta ako se auto zaustavi?** Kad cela sekunda prođe bez pomeraja, nagib padne ispod praga i oznaka postane `STOJI`.
 
-**Zašto se istorija briše posle 30 frejmova?** Da ne raste bez kraja. Toliko i ByteTrack podrazumevano čuva izgubljen ID.
+**Zašto se iz istorije izbacuju tačke starije od 24 frejma?** Da smer zavisi samo od poslednje sekunde. Kad auto stane
+ili krene, stare tačke bi još dugo vukle nagib na staru stranu.

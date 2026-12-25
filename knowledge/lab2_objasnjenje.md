@@ -3,19 +3,17 @@
 **Lab 2 je u četvrtak 26.11.2026.** Gradivo je 3. termin računskih vežbi: histogram, binarne slike, prag,
 morfološke operacije, morfološka rekonstrukcija i Canny (`docs/refs/vezbe/Рачунарски вид - трећи термин.pdf`).
 
-| Fajl | Šta je |
-|---|---|
 Svaki zadatak je u svom folderu u `labs/lab2/`: slike iz materijala, rešenje i rezultati (`izlaz/`) su zajedno.
 
 | Fajl | Šta je |
 |---|---|
-| `Zadatak 1/zadatak1.py` | histogram matching, samo NumPy (+ primer sa slajda i mali primer za papir) |
+| `Zadatak 1/zadatak1.py` | histogram matching, algoritam samo u NumPy-ju |
 | `Zadatak 2/zadatak2.py` | bakarni novčić: Otsu + popunjavanje rupa + rekonstrukcija |
 | `Zadatak 3/zadatak3.py` | bele zvezde: top-hat + rekonstrukcija |
 | `Zadatak 4/zadatak4.py` | Comic filter: osnovna verzija (5 koraka) i bonus verzija (B1–B4) |
-| `Zadatak N/izlaz/` | rezultati: `z1_pregled.png`, `z2_bakarni.png`, `z3_bele_zvezde.png`, `z3_oznaceno.png`, `z4_comic_osnovni.png`, `z4_comic_bonus.png`, ... |
+| `Zadatak N/izlaz/` | rezultati: `rezultat.png` (Z1), `z2_bakarni.png`, `z3_bele_zvezde.png`, `z3_oznaceno.png`, `z4_comic_osnovni.png`, `z4_comic_bonus.png` |
 
-Pokretanje (svaki skript je proveren na OpenCV **4.5.5** kao na labu i na 5.0.0 kod kuće, isti ispis).
+Pokretanje (svaki skript je proveren na OpenCV **4.5.5** kao na labu i na 5.1.0 kod kuće).
 Putanje su vezane za folder skripte, pa nije bitno odakle pokrećeš:
 ```bash
 cd labs/lab2
@@ -46,7 +44,7 @@ vrednost `z` reference koja se ekvalizuje u isto (ili najbliže) mesto.
 - **Kumulativni histogram** `C_k = p(0) + p(1) + ... + p(k)`. Kaže koji deo piksela je **≤ k**. Raste od ~0 do 1.
 - **Ekvalizacija**: `s_k = T(r_k) = round((L−1) · C_k)`, gde je `round(z) = ⌊z + ½⌋`.
 
-### Primer sa slajda (ekvalizacija, L = 8), skripta ga ispisuje
+### Primer sa slajda (ekvalizacija, L = 8)
 
 ```
 I = 0 0 1      r_k : 0    1    2    3    4 5 6 7
@@ -70,7 +68,7 @@ Ekvalizacija pravi (približno) **ravan** histogram, bez obzira kakva je slika b
    Ako ih ima više, uzimamo najmanji `z`.
 4. Tako dobijemo tabelu (LUT) od 256 brojeva: `lut[r] = z`. Na kraju svaki piksel `r` zameni sa `lut[r]`.
 
-### Mali primer za papir (L = 8), skripta ga ispisuje
+### Mali primer za papir (L = 8)
 Ulaz je slika sa slajda (tamna), referenca je svetla slika `4 5 5 / 6 6 6 / 7 7 7`.
 
 | r | 0 | 1 | 2 | 3 |
@@ -92,39 +90,36 @@ a jedna vrednost ne može da se „pocepa“ na dve. Zato je matching uvek **pri
 
 ### Srž koda
 ```python
-def histogram(slika, L=256):
-    return np.bincount(slika.ravel(), minlength=L)        # n_k
+def ekvalizacija_lut(slika):
+    histogram = np.bincount(slika.ravel(), minlength=256)  # n_k
+    kumulativni = np.cumsum(histogram / slika.size)        # C_k
+    return np.floor(255 * kumulativni + 0.5)               # round sa slajda
 
-def kumulativni(hist):
-    return np.cumsum(hist / hist.sum())                    # C_k
+def histogram_matching(ulaz, referentna):
+    T = ekvalizacija_lut(ulaz)
+    G = ekvalizacija_lut(referentna)
 
-def ekvalizacija_lut(slika, L=256):
-    C = kumulativni(histogram(slika, L))
-    return np.floor((L - 1) * C + 0.5).astype(np.int64)   # round sa slajda
-
-def histogram_matching(ulaz, referentna, L=256):
-    T = ekvalizacija_lut(ulaz, L)
-    G = ekvalizacija_lut(referentna, L)
-    razlika = np.abs(G[np.newaxis, :] - T[:, np.newaxis])  # 256 x 256: red r, kolona z
-    lut = np.argmin(razlika, axis=1)                       # za svaki red: z sa najmanjom razlikom
-    return lut[ulaz].astype(np.uint8), lut                 # primena tabele na sve piksele odjednom
+    lut = np.zeros(256, np.uint8)
+    for r in range(256):
+        lut[r] = np.argmin(np.abs(G - T[r]))               # z čije je G(z) najbliže T(r)
+    return lut[ulaz]                                       # primena tabele na sve piksele odjednom
 ```
 
 Šta radi koja linija:
 - `np.bincount(x.ravel(), minlength=256)` broji koliko puta se javlja svaka vrednost. Isto što i petlja
   `for v in x.ravel(): h[v] += 1`, samo brže. `minlength=256` znači da i vrednosti koje se ne javljaju dobiju 0.
-- `G[np.newaxis, :] - T[:, np.newaxis]` je **broadcasting**: `(1, 256) − (256, 1)` daje matricu `256 × 256`,
-  gde je element `[r, z] = G[z] − T[r]`. To je ceo „za svako r probaj svako z“ bez petlje.
-- `np.argmin(..., axis=1)` za svaki red vrati **indeks** najmanjeg elementa, a to je baš `z`. Kad ima više
-  jednakih, vrati prvi, dakle najmanji `z` (kao u knjizi).
+- `histogram / slika.size` deli sa brojem piksela, pa se dobiju verovatnoće `p(k)`. `np.cumsum` ih redom sabira.
+- `G - T[r]` oduzima jedan broj od celog niza `G`, pa se odjednom dobije razlika za svih 256 mogućih `z`.
+- `np.argmin(...)` vrati **indeks** najmanjeg elementa, a to je baš `z`. Kad ima više jednakih, vrati prvi, dakle
+  najmanji `z` (kao u knjizi).
 - `lut[ulaz]` je NumPy indeksiranje nizom: rezultat ima oblik slike, a na mestu svakog piksela `r` je `lut[r]`.
 
-### Rezultat (ispis skripte)
+### Rezultat (izmereno)
 ```
 max razlika CDF-a sa referentnom:  pre = 0.583  posle = 0.018
 lut za r = 0, 10, 20, 50, 100, 200, 255: [  0   0   0 122 208 221 255]
 ```
-- Kumulativni histogram rezultata pada skoro tačno na referentni (zelena i narandžasta kriva u `z1_pregled.png`).
+- Kumulativni histogram rezultata pada skoro tačno na referentni.
   Najveća razlika je pala sa **0,583** na **0,018**.
 - **Zašto su oblaci postali svetli?** Kod reference je ~40% piksela tačno 0 (crna pozadina), a ostalih ~60% je
   rašireno po svetlim vrednostima (Saturn). Kod ulaza je ~40% piksela ispod 30 (najtamnije nebo), pa to ode u 0.
@@ -147,8 +142,7 @@ lut za r = 0, 10, 20, 50, 100, 200, 255: [  0   0   0 122 208 221 255]
 | Zašto histogram izlaza nije isti kao referentni? | Vrednosti su celi brojevi, a jedan nivo ulaza ide u tačno jedan nivo izlaza. Može da se spoji, ne može da se podeli. |
 | Šta ako je referenca slika sa ravnim histogramom? | Dobije se obična ekvalizacija (provereno). |
 | Zašto `np.floor(x + 0.5)`, a ne `np.round`? | `np.round(2.5)` je 2 (zaokružuje na paran broj). Slajd kaže `⌊z + ½⌋`, što daje 3. |
-| Da li si koristio OpenCV za algoritam? | Ne. Samo `imread` i `cvtColor` (u sivu). Histogram, CDF i tabela su NumPy. Matplotlib je samo za crtanje. |
-| Zašto log skala na histogramu? | Ulaz ima ogroman stub kod tamnih vrednosti, pa se bez loga ostalo ne vidi. |
+| Da li si koristio OpenCV za algoritam? | Ne. Samo `imread`, `cvtColor` (u sivu) i `imwrite`. Histogram, CDF i tabela su NumPy. |
 | Složenost? | Histogram O(MN), tabela O(L²) = 65 536 poređenja (zanemarljivo), primena O(MN). |
 
 ### Zamke
@@ -163,7 +157,7 @@ lut za r = 0, 10, 20, 50, 100, 200, 255: [  0   0   0 122 208 221 255]
 ### Šta se traži
 Na slici je 8 novčića, 7 srebrnih i 1 bakarni. Izlaz je maska u kojoj je beo samo bakarni.
 
-### Koraci i brojke (ispis skripte)
+### Koraci i brojke
 
 | Korak | Šta radi | Rezultat |
 |---|---|---|
@@ -210,7 +204,7 @@ Binarna maska: **bele** zvezde belo, sve ostalo (žute zvezde, planete, Mesec, o
 - **Morfološka rekonstrukcija**: ulazi su marker i maska. Marker se širi dilatacijom, posle svakog koraka
   AND sa maskom, sve do zasićenja. Izlaz su **oni objekti maske koji sadrže marker**. Više u `knowledge/maska.md`.
 
-### Koraci i brojke (ispis skripte)
+### Koraci i brojke
 | Korak | Šta | Rezultat |
 |---|---|---|
 | 1 | top-hat, elipsa 15×15 | zvezde ostanu, oblaci i planete nestanu |
@@ -221,19 +215,16 @@ Binarna maska: **bele** zvezde belo, sve ostalo (žute zvezde, planete, Mesec, o
 | 6 | maska − žute | **341 bela zvezda** → `Zadatak 3/izlaz/z3_bele_zvezde.png` |
 
 ```python
-k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-otvorena = cv2.morphologyEx(siva, cv2.MORPH_OPEN, k)
+otvorena = cv2.morphologyEx(siva, cv2.MORPH_OPEN, elipsa(15))
 tophat = cv2.subtract(siva, otvorena)                               # = MORPH_TOPHAT
-_, sve_zvezde = cv2.threshold(tophat, 30, 255, cv2.THRESH_BINARY)
+_, maska = cv2.threshold(tophat, 30, 255, cv2.THRESH_BINARY)
 
 _, velika_tela = cv2.threshold(otvorena, 140, 255, cv2.THRESH_BINARY)   # posle otvaranja ostanu samo velika tela
-velika_tela = cv2.dilate(velika_tela, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
-maska = cv2.bitwise_and(sve_zvezde, cv2.bitwise_not(velika_tela))
+maska[cv2.dilate(velika_tela, elipsa(21)) > 0] = 0                  # izbaci ih, i malo oko njih
 
-lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
-zuto = (lab[:, :, 2] > 128 + 14).astype(np.uint8) * 255
-marker = cv2.bitwise_and(zuto, maska)
-zute = rekonstrukcija(marker, maska)
+b = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)[:, :, 2]
+marker = (b > 128 + 14).astype(np.uint8) * 255
+zute = rekonstrukcija(marker, maska)                                # prvo uradi marker AND maska
 bele = cv2.subtract(maska, zute)
 ```
 
@@ -242,10 +233,8 @@ Prvo što pada na pamet je „marker = beli pikseli“. To ne radi, jer **žute 
 (R = G = 255, a i B je visok), dakle centar žute zvezde izgleda belo. Oreol (rub) žute zvezde je žut, a to nema
 nijedna bela zvezda. Zato je sigurnije tražiti žuto pa ga oduzeti.
 
-Skripta to i meri (funkcija `uporedi_sa_belim_markerom`):
-```
-direktan 'beli' marker: 231 zvezda, od toga 39 ŽUTIH (greška), a promašio bi 149 belih
-```
+Izmereno (merenje nije u skripti): marker od belih piksela bi našao 231 zvezdu, od toga **39 žutih** (greška), a
+promašio bi 149 belih.
 Sa žutim markerom nema nijedne zamene (proverio sam uvećano na `z3_oznaceno.png`: zeleni krug = bela, crveni = žuta).
 
 **Zašto je rekonstrukcija potrebna, a ne samo prag na boji?** Prag na žutom hvata samo **deo** piksela žute zvezde
@@ -296,11 +285,14 @@ zamucena = cv2.GaussianBlur(img, (5, 5), 1.5)                            # 1. Ga
 siva = cv2.cvtColor(zamucena, cv2.COLOR_BGR2GRAY)
 ivice = cv2.Canny(siva, 20, 60, L2gradient=True)                         # 2. Canny
 glatka = cv2.medianBlur(img, 7)                                          # 3. medijan, ujednačene površine
-rez = (glatka // 32) * 32 + 16                                           # 4. kvantizacija, 8 nivoa
-rez[cv2.dilate(ivice, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))) > 0] = 0   # 5. debele crne ivice
+osnovni = glatka // 32 * 32 + 16                                         # 4. kvantizacija, 8 nivoa
+debele = cv2.dilate(ivice, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+osnovni[debele > 0] = 0                                                  # 5. debele crne ivice
 ```
 
-- **Kvantizacija** `(v // 32) * 32 + 16`: `v // 32` kaže u kom je intervalu (0..7), `* 32` vrati početak
+U skripti su koraci 4 i 5 funkcije `kvantizacija` i `nacrtaj_ivice`, jer ih koristi i bonus verzija.
+
+- **Kvantizacija** `v // 32 * 32 + 16` (računa se s leva na desno): `v // 32` kaže u kom je intervalu (0..7), `* 32` vrati početak
   intervala, `+ 16` pomeri na sredinu. Tako 0–31 → 16, 32–63 → 48, ..., 224–255 → 240. Radi na uint8 bez
   prelivanja, jer je najveća vrednost 240. Ide na svaki kanal posebno, pa je ukupno 8 × 8 × 8 = 512 boja.
 - **Redosled:** ivice se crtaju **poslednje**. Da je kvantizacija posle, crna 0 bi postala 16 (tamnosiva).
@@ -309,7 +301,7 @@ rez[cv2.dilate(ivice, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))) > 0]
 - **Medijan, a ne Gaus, za boje:** medijan čuva oštre prelaze između površina, a izbriše sitne detalje
   (fleke na kruški). Zato površine izgledaju „ravno obojene“.
 
-**Pragovi Canny-ja (eksperiment, `Zadatak 4/izlaz/z4_canny_pragovi.png`):**
+**Pragovi Canny-ja (izmereno, nije u skripti):**
 
 | Pragovi | Udeo piksela ivica | Šta se vidi |
 |---|---|---|
@@ -321,13 +313,13 @@ rez[cv2.dilate(ivice, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))) > 0]
 Zašto šolja nestaje: **žuta šolja i svetloplava pozadina imaju skoro istu sivu vrednost**. U sivoj slici
 između njih skoro nema ivice, pa tu ivicu Canny pronađe tek sa niskim pragovima.
 
-### Bonus verzija (`comic_bonus`, svaka stavka je jedna „značajna novina“)
+### Bonus verzija (`z4_comic_bonus.png`, svaka stavka je jedna „značajna novina“)
 | | Šta | Zašto |
 |---|---|---|
 | **B1** | Canny na svakom kanalu (B, G, R) posebno, pa OR | rešava problem šolje: u plavom kanalu je razlika žuto/plavo ogromna. Zato po kanalu mogu i viši pragovi (40/120), pa ima manje šuma. |
-| **B2** | brisanje sitnih komada ivica (povezane komponente < 40 piksela) | ostanu konture, nestanu „mrvice“ od teksture kruške i stola |
-| **B3** | zasićenost × 1,4 (HSV) | stripovi imaju jarke boje |
-| **B4** | halftone (Ben-Day tačkice) | tipičan izgled štampanog stripa sa referentne slike: mreža tačaka zarotirana za 45°, tačka je veća gde je slika tamnija, pa se senke „crtaju“ tačkama |
+| **B2** | `ocisti_ivice`: brisanje sitnih komada ivica (povezane komponente < 40 piksela) | ostanu konture, nestanu „mrvice“ od teksture kruške i stola |
+| **B3** | `pojacaj_zasicenost`: zasićenost × 1,4 (HSV) | stripovi imaju jarke boje |
+| **B4** | `halftone` (Ben-Day tačkice) | tipičan izgled štampanog stripa sa referentne slike: mreža tačaka zarotirana za 45°, tačka je veća gde je slika tamnija, pa se senke „crtaju“ tačkama |
 
 Halftone ukratko: za svaki piksel izračunamo koliko je daleko od centra najbliže tačke mreže (koordinate
 zarotirane za 45°, pa `% korak`). Poluprečnik tačke je `0.5 · korak · √tamnoća`. Koren je zato što je površina

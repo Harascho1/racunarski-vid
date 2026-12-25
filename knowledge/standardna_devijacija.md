@@ -117,7 +117,7 @@ prostoru je u spektru Gaus sa
 
 (Provereno: N = 256, σ = 5 → 8,15 i merenjem i formulom.) Veća σ u prostoru je uža u frekvenciji, pa propušta
 manje visokih frekvencija. Zato je Gaus niskopropusni filter, a jače zamućenje = niži prag propuštanja.
-To je komentar u `labs/lab1/Zadatak 2/zadatak2.py:31`.
+Tu σ zadaje `labs/lab1/Zadatak 2/zadatak2.py:12`.
 
 ## σ u OpenCV-u
 
@@ -141,8 +141,8 @@ g = cv2.getGaussianKernel(k, sigma)        # 1D kernel k×1; 2D je g @ g.T
 | Gde | Poziv | polu-širina | ivica/centar | Ocena |
 |---|---|---|---|---|
 | CV02b, str. 5 | `GaussianBlur(img, (7, 7), 1)` | 3 = 3σ | 0,011 | tačno po pravilu |
-| `labs/lab1/Zadatak 2/zadatak2.py:30–31` | `K_VELICINA = 31`, `SIGMA = 5.0` | 15 = 3σ | 0,011 | tačno po pravilu |
-| `labs/lab1/Zadatak 1/zadatak1.py:34` | `GaussianBlur(slika1, (9, 9), 2.0)` | 4 = 2σ | 0,135 | radi, ali kernel je odsečen; po pravilu 13×13 ili `(0, 0)` |
+| `labs/lab1/Zadatak 2/zadatak2.py:11–12` | `K = 31`, `SIGMA = 5` | 15 = 3σ | 0,011 | tačno po pravilu |
+| `labs/lab1/Zadatak 1/zadatak1.py:24` | `GaussianBlur(slika1, (9, 9), 2)` | 4 = 2σ | 0,135 | radi, ali kernel je odsečen; po pravilu 13×13 ili `(0, 0)` |
 | `examples/Filtering.py:67` | `getGaussianKernel(ksize=21, sigma=7)` | 10 ≈ 1,4σ | 0,360 | premali kernel za σ = 7 (trebalo bi 43). Uz to je vektor 21×1, pa zamuti **samo vertikalno** (vidi `lab1_plan_ucenja.md`, Blok 4C) |
 
 ## σ šuma
@@ -220,7 +220,7 @@ Slajdovi `CV02a` i `CV02b` imaju 4 slajda po strani. „Str.“ je broj strane u
 | Gaus u frekvenciji, „beli šum jačine …“ | CV02b, str. 14 |
 | `np.random.normal(0, 1, (3, 4))` | `Python_Numpy_OpenCV_Matplotlib.pptx.pdf`, str. 39 |
 | Komentar „Gausov kernel … sa standardnom devijacijom 7“ | `examples/Filtering.py`, red 67 |
-| σ u rešenjima Lab 1 | `labs/lab1/Zadatak 1/zadatak1.py:34`, `labs/lab1/Zadatak 2/zadatak2.py:30–31` |
+| σ u rešenjima Lab 1 | `labs/lab1/Zadatak 1/zadatak1.py:24`, `labs/lab1/Zadatak 2/zadatak2.py:11–12` |
 
 ## Provera znanja
 

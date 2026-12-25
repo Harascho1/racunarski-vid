@@ -13,7 +13,7 @@
 | `primeri/primeri_predavanja.py` | svi primeri sa „?“ iz predavanja (box/medijan, 4 filtra, Gaus, aliasing, dekonvolucija, JPEG), provereni |
 | `primeri/izlaz/` | slike iz primera (`p_aliasing.png`, `p_dekonvolucija.png`) |
 | `Zadatak 1/zadatak1.py` … `Zadatak 4/zadatak4.py` | rešenja lab zadataka, svako u folderu svog zadatka pored ulaznih slika |
-| `Zadatak K/izlaz/` | rezultati zadatka K (`z1_pregled.png` … `z4_pregled.png`) |
+| `Zadatak K/izlaz/` | rezultati zadatka K (npr. `z4_pregled.png`), prave se pokretanjem |
 | `examples/Filtering.py` | primer koda sa vežbi (FFT, LP/HP filter, dodavanje periodičnog šuma). Ima zamke, vidi Blok 4C |
 
 Pokretanje:
@@ -315,13 +315,16 @@ Prvo **pogledaj** sliku i prepoznaj šum (uvećaj je!):
 |---|---|---|---|
 | slika 1 | sitno zrnce po celoj slici: **Gausov** | `cv2.GaussianBlur(img, (9,9), 2)` | usrednjavanje poništava slučajna odstupanja |
 | slika 2 | retke crne i bele tačkice: **so i biber** | `cv2.medianBlur(img, 5)` | ekstremi ne utiču na medijan |
-| slika 3 | gust so i biber + **mrlje do ~20 px** | osnovno: `medianBlur` 5 pa 9; bolje: adaptivno (vidi ispod) | mali medijan ne može da ukloni mrlju veću od pola prozora |
+| slika 3 | gust so i biber + **mrlje do ~20 px** | `medianBlur` 5, pa krpljenje mrlja (vidi ispod) | mali medijan ne može da ukloni mrlju veću od pola prozora |
 
-- **Bonus poen** (filter koji nije rađen na vežbama): za sliku 1 **Non-Local Means**, `cv2.fastNlMeansDenoisingColored`. Daleko je bolji jer usrednjava piksele sa *sličnom okolinom*, a ne samo bliske piksele, pa čuva ivice. Alternativa je bilateralni filter (`cv2.bilateralFilter`).
-- **Slika 3, adaptivno rešenje:** napravi masku piksela koji jako odstupaju od velikog medijana (to je šum), pa samo te piksele popuni iz okoline (`cv2.inpaint`). Ostali pikseli ostaju netaknuti. Slika ispadne mnogo čistija nego sa običnim medijanom (vidi `izlaz/z1_pregled.png`).
+- **Bonus poen** (filter koji nije rađen na vežbama): za sliku 1 **Non-Local Means**, `cv2.fastNlMeansDenoisingColored`. Daleko je bolji jer usrednjava piksele sa *sličnom okolinom*, a ne samo bliske piksele, pa čuva ivice. Kod je u `Zadatak 1/zadatak1_staro.py`. Alternativa je bilateralni filter (`cv2.bilateralFilter`).
+- **Slika 3, mrlje (`zadatak1.py`):** medijan 5×5 skine so i biber, ali mrlje ostanu. Zato se napravi i jako zamućena slika
+  (medijan 51×51), na kojoj mrlja nema. Gde se te dve slike razlikuju za više od 50 nivoa sive, tu je mrlja. Ta maska se
+  malo proširi (dilatacija 7×7), pa se samo ti pikseli zamene pikselima zamućene slike. Ostatak slike ostaje oštar.
+- **Slika 3, adaptivno rešenje (`zadatak1_staro.py`):** napravi masku piksela koji jako odstupaju od velikog medijana (to je šum), pa samo te piksele popuni iz okoline (`cv2.inpaint`). Ostali pikseli ostaju netaknuti. Slika ispadne mnogo čistija nego sa običnim medijanom.
 - Zamke:
   - `medianBlur` traži **neparnu** veličinu i `uint8` sliku.
-  - Box filter na so-i-biber šumu tačke samo razmaže. Prikazano je u pregledu.
+  - Box filter na so-i-biber šumu tačke samo razmaže.
 
 ### Zadatak 2: Gaus u frekventnom domenu → `Zadatak 2/zadatak2.py`
 ```python
@@ -345,8 +348,10 @@ A, faza = np.abs(F), np.angle(F)
 F_novo = faza * np.exp(1j * A)          # faza → amplituda, amplituda → faza
 rez = np.abs(np.fft.ifft2(F_novo))      # pa normalizuj na 0..255
 ```
+- **Normalizacija** je `rez -= rez.min()`, pa `255 * rez / rez.max()`: najmanja vrednost postane 0, a najveća 255.
+- Rezultat je i tada skoro crn, jer je samo par piksela jako svetlo. Zato se za prikaz uradi `cv2.equalizeHist`.
 - **Rezultat liči na šum, i to je ispravno!** Pokazuje da je struktura slike u **fazi**. Kad faza postane amplituda, a „amplituda“ (ogromni brojevi) postane faza, struktura nestaje.
-- Skripta dodatno prikazuje **samo fazu** (A=1), gde se nazire obris Jupitera, i **samo amplitudu** (φ=0), gde se ne vidi ništa prepoznatljivo. Ovo je dobar odgovor ako te pitaju „šta zaključuješ“.
+- To se vidi i kad se slika vrati iz samo jednog dela spektra (`skripta_izvor/kod/zadatak3_dodatno.py`): iz **samo faze** (A=1) nazire se obris Jupitera, a iz **samo amplitude** (φ=0) se ne vidi ništa prepoznatljivo. Ovo je dobar odgovor ako te pitaju „šta zaključuješ“.
 - Zašto `np.abs`, a ne `np.real`: posle zamene spektar više nije Hermitski simetričan, pa IFFT daje kompleksnu sliku.
 
 ### Zadatak 4: periodični šum (notch filter) → `Zadatak 4/zadatak4.py`
